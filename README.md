@@ -84,3 +84,5 @@ Video export needs a secure context and a browser with WebCodecs H.264 encoding,
 ## License
 
 [Bloodstack's Airlock module](web/LICENSE-blood) is MIT, [mp4-muxer](web/LICENSE-mp4-muxer) ships under its own notice, and [Hack Bold](web/LICENSE-Hack.md) ships with its own licence terms. No repository-wide licence file is declared yet.
+
+The original highlight uses Git LFS. Run `git lfs pull` before publishing.
