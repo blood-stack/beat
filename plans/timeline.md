@@ -337,7 +337,7 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
 - **Launch value:** `card=release-files`
 - **Steps:** Generate `web/timeline.png` with `--shot`. Add `poster.html`, `timeline.css`, `timeline.js`,
   `timeline.json` and `timeline.png` to `files` in `publish.mjs`. In the README, lead with the timeline, move the
-  poster below it, change the asset count from 19 to 24, and state that opening the page contacts GitHub's commit
+  poster below it, change the asset count from 20 to 25, and state that opening the page contacts GitHub's commit
   search and that entering a name also contacts the contribution API. Explain why contributions and commits differ.
   Add the browser-check behaviors to `docs/smoke-tests.md` as Action and Expected pairs.
 - **RED:** the done-check fails on `poster.html`.
@@ -361,7 +361,7 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
   The orchestrator commits, rebases and pushes, then waits for Vercel.
 - **RED:** extend `beat.test.mjs` to require `poster.html` and `timeline.js`; it fails before the copy.
 - **Done-check:** `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs` exits 0.
-  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 24 release files`, and
+  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 25 release files`, and
   `~/coding/blood/blink/target/blink https://bloodstack.dev/beat/ --all --audit` shows the new image.
 - **Commit:** `feat: open Beat on its GitHub timeline`
 
@@ -394,13 +394,14 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
 
 - `pnpm test` and both Chrome checks pass on the integrated branch.
 - Kevin opens the printed phone address over Tailscale, drags both handles, zooms into a bar and uses Back.
-- Production matches the 24 release files.
+- Production matches the 25 release files.
 
 ## Progress
 
 - [x] Measure both APIs, WASM decoding and memory. Confirm scope with Kevin.
 - [x] Commit the fixtures, history loader, plan and prompt.
-- [ ] Run waves 1 to 4.
+- [ ] Run waves 1 to 4, one card at a time in this checkout.
+  - [x] `range-core`: b108f69. The orchestrator's rerun of the done-check exited 0 with 6 of 6 tests.
 - [ ] Get approval, then run wave 5.
 
 Starting state: clean `main` at 607dcd1. The loader was written during planning, so its tests have no recorded RED run.
