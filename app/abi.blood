@@ -1,0 +1,44 @@
+namespace beat
+
+priv fn encode(frame: image.Image) -> Vec<u8> {
+    image.png_encode(frame) ?? []
+}
+
+priv fn copy_to(dst: u32, bytes: [u8]) -> u32 needs { std.Unsafe } {
+    let target = std.ffi.MutPtr.from_raw<u8>(dst.to_u64())
+    for i in 0u64..bytes.len() { target.write_at(i, bytes[i]) }
+    bytes.len().to_u32()
+}
+
+@export("proof") pub fn proof(dst: u32) -> u32 {
+    provide { std.Unsafe } {
+        copy_to(dst, encode(image.Image { w: 2, h: 1, pixels: [10,10,10,255,255,36,56,255] }))
+    }
+}
+
+priv fn read_bytes(src: u32, size: u32, limit: u32) -> Vec<u8> needs { std.Unsafe } {
+    if size > limit { return [] }
+    let source = std.ffi.MutPtr.from_raw<u8>(src.to_u64())
+    let bytes = Vec.with_capacity<u8>(size.to_u64())
+    for i in 0u64..size.to_u64() { bytes.push(source.read_at(i)) }
+    move bytes
+}
+
+// The host owns 2 KiB for the view and 8 MiB for the PNG.
+@export("submit") pub fn submit(input: u32, size: u32, view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let name = std.text.from_utf8(read_bytes(input,size,256)) ?? ""
+        copy_to(view,std.json.encode(begin(name)))
+    }
+}
+
+@export("receive") pub fn receive(input: u32, size: u32, code: u32, body: u32, length: u32,
+                                  font: u32, font_size: u32, view: u32, output: u32) -> u32 {
+    provide { std.Unsafe } {
+        let name = std.text.from_utf8(read_bytes(input,size,256)) ?? ""
+        let feed = std.text.from_utf8(read_bytes(body,length,65536)) ?? ""
+        let result = finish(name,code,feed,read_bytes(font,font_size,262144))
+        let _ = copy_to(output,result.png)
+        copy_to(view,std.json.encode(result.view))
+    }
+}

@@ -1,0 +1,51 @@
+namespace beat
+
+@derive(std.Json)
+priv struct View {
+    url: str = ""
+    message: str = ""
+    busy: bool = false
+    file: str = ""
+    alt: str = ""
+    length: u32 = 0
+}
+
+priv struct ResultView { view: View, png: Vec<u8> }
+
+priv fn login(input: str) -> str {
+    let name = input.trim()
+    if name.starts_with("@") { name = name[1..name.len()].clone() }
+    if name.len() > 39 || name.starts_with("-") || name.ends_with("-") || name.contains("--") { return "" }
+    for b in name.chars() {
+        if !(b == 45 || (48 <= b && b <= 57) || (65 <= b && b <= 90) || (97 <= b && b <= 122)) {
+            return ""
+        }
+    }
+    move name
+}
+
+priv fn begin(input: str) -> View {
+    let name = login(input)
+    if name.is_empty() { return View { message: "Enter a valid GitHub username." } }
+    View { url: "https://github-contributions-api.jogruber.de/v4/$name?y=last",
+           message: "Loading @$name…", busy: true }
+}
+
+priv fn problem(message: str) -> ResultView {
+    ResultView { view: View { message: message.clone() }, png: [] }
+}
+
+priv fn finish(input: str, status: u32, body: str, font: [u8]) -> ResultView {
+    let name = login(input)
+    if name.is_empty() { return problem("Enter a valid GitHub username.") }
+    if status == 404 { return problem("GitHub account not found. Check the spelling.") }
+    if status == 429 { return problem("Too many requests. Try again in a minute.") }
+    if status != 200 { return problem("Could not load contributions. Try again.") }
+    let data = beatcore.parse(body) ?? return problem("Invalid contribution data. Try again later.")
+    let atlas = image.png_decode(font,image.Caps { max_pixels: 3040*544 },.Libpng) ?? return problem("Could not read Hack Bold. Reload the page.")
+    if atlas.w != 3040 || atlas.h != 544 { return problem("Unexpected font size. Reload the page.") }
+    let png = encode(poster(data,name,atlas))
+    if png.is_empty() || png.len() > 8388608 { return problem("PNG export failed. Try again.") }
+    let summary = "@$name · ${grouped(data.total)} contributions · ${data.range}"
+    ResultView { view: View { file: "beat-$name.png", alt: move summary, length: png.len().to_u32() }, png: move png }
+}

@@ -1,0 +1,48 @@
+namespace beat
+
+// Two separable box passes on the quarter-size red channel soften the glyph silhouettes.
+priv fn blur(src: [u32], mut dst: Vec<u32>, rows: u64, columns: u64, stride: u64) {
+    for row in 0u64..rows {
+        let base = if stride == 1 { row*columns } else { row }
+        let sum = 0u32
+        for i in 0u64..(columns+14) {
+            if i < columns { sum += src[base+i*stride] }
+            if i >= 29 { sum -= src[base+(i-29)*stride] }
+            if i >= 14 { dst[base+(i-14)*stride] = sum/29 }
+        }
+    }
+}
+
+priv fn bloom(mut pixels: Vec<u8>) {
+    let mask = Vec.filled<u32>(480*160,0)
+    let temp = Vec.filled<u32>(480*160,0)
+    for y in 0u64..160 {
+        for x in 0u64..480 { mask[y*480+x] = pixels[(y*1920+x)*16].to_u32()-10 }
+    }
+    for _ in 0u64..2 {
+        blur(mask,mut temp,160,480,1)
+        blur(temp,mut mask,480,160,480)
+    }
+    for y in 0u64..640 {
+        for x in 0u64..1920 {
+            let i = (y*1920+x)*4
+            let red = pixels[i].to_u32()
+            let glow = mask[y/4*480+x/4]
+            pixels[i] = (red+(255-red)*glow/640).to_u8()
+        }
+    }
+}
+
+priv fn poster(data: beatcore.Calendar, handle: str, atlas: image.Image) -> image.Image {
+    let pixels = background()
+    let value = grouped(data.total)
+    let advance = std.num.min(250u64,1700/value.len())
+    let size = advance*272/250
+    text(mut pixels,atlas,value,960-width(value.len(),advance)/2,80+(272-size)*2/3,advance,size,true)
+    bloom(mut pixels)
+    text(mut pixels,atlas,"CONTRIBUTIONS",960-width(13,44)/2,560,44,30,false)
+    heatmap(mut pixels,data)
+    text(mut pixels,atlas,"@$handle",83,948,22,24,false)
+    text(mut pixels,atlas,data.range,1839-width(data.range.len(),22),948,22,24,false)
+    image.Image { w: 1920, h: 1080, pixels: move pixels }
+}

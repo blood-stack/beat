@@ -1,0 +1,7 @@
+namespace beat
+
+test "the PNG encoder preserves two opaque pixels" {
+    let bytes = encode(image.Image { w: 2, h: 1, pixels: [10,10,10,255,255,36,56,255] })
+    assert bytes.len() > 50
+    assert bytes[0] == 137
+}

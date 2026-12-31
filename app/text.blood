@@ -1,0 +1,41 @@
+namespace beat
+
+priv fn grouped(total: u64) -> str {
+    let digits = "$total"
+    let output = ""
+    for i in 0u64..digits.len() {
+        if i > 0 && (digits.len()-i)%3 == 0 { output.push(",") }
+        output.push(digits[i..i+1])
+    }
+    move output
+}
+
+priv fn glyph(code: u8, large: bool) -> u64 {
+    if !large { return code.to_u64()-32 }
+    if code == 44 { return 10 }
+    code.to_u64()-48
+}
+
+priv fn width(length: u64, advance: u64) -> u64 { length*advance }
+
+priv fn text(mut pixels: Vec<u8>, atlas: image.Image, value: str, left: u64, top: u64,
+             advance: u64, size: u64, large: bool) {
+    let cell = if large { 272u64 } else { 32u64 }
+    let height = if large { 480u64 } else { 64u64 }
+    let row = if large { 0u64 } else { 480u64 }
+    for i in 0u64..value.len() {
+        let start = cell*glyph(value.byte(i),large)
+        for y in 0u64..(height*size/cell) {
+            let src = (row+y*cell/size)*3040+start
+            let ink = if large { beatcore.mix(0xff5663,0xf5092c,(y*255*cell/(height*size)).to_u32()) } else { 0xf4f2ee }
+            for x in 0u64..size {
+                let alpha = atlas.pixels[(src+x*cell/size)*4].to_u32()
+                if alpha == 0 { continue }
+                let px = left+i*advance+(advance+size)/2-size+x
+                let py = top+y
+                let base = pixel(pixels,px,py)
+                put(mut pixels,px,py,beatcore.mix(base,ink,alpha))
+            }
+        }
+    }
+}

@@ -1,0 +1,19 @@
+namespace beatcore
+
+test "the logarithmic scale separates everyday work and caps at scarlet" {
+    assert color(0,0) == 0x1b1718
+    assert color(1,344) == 0x650b19
+    assert color(8,344) > 0x9a0010
+    assert color(344,344) == 0xff2438
+    let previous = 0u32
+    for count in 1u64..=344 {
+        let red = color(count,344) >> 16
+        assert red >= previous
+        previous = red
+    }
+}
+
+test "a uniform single contribution remains visible" {
+    assert color(1,1) == 0xff2438
+    assert color(0,1) == 0x1b1718
+}

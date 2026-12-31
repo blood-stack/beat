@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+
+const {instance:{exports:wasm}} = await WebAssembly.instantiate(readFileSync('web/beat.wasm'))
+wasm.__wasm_call_ctors?.()
+const destination = wasm.blood_alloc(1024,16)
+const length = wasm.proof(destination)
+assert(length > 50 && length <= 1024)
+execFileSync('python3',['-c',`
+import io, sys
+from PIL import Image
+im = Image.open(io.BytesIO(sys.stdin.buffer.read()))
+assert im.size == (2,1)
+assert list(im.convert('RGBA').getdata()) == [(10,10,10,255),(255,36,56,255)]
+`],{input:new Uint8Array(wasm.memory.buffer,destination,length)})
+console.log('PASS WASM PNG pixels')
+
+import {connect} from '../web/bridge.js'
+import {writeFileSync} from 'node:fs'
+const module = await WebAssembly.compile(readFileSync('web/beat.wasm'))
+const font = readFileSync('web/hack.png')
+const fixture = readFileSync('assets/kevin-mok.json')
+const generate = async () => {
+  const app = await connect(module,'Kevin-Mok')
+  assert.equal(app.initial.url,'https://github-contributions-api.jogruber.de/v4/Kevin-Mok?y=last')
+  const {view, bytes} = app.receive(200,fixture,font)
+  assert.equal(view.alt,'@Kevin-Mok · 5,662 contributions · DEC 28, 2025 - DEC 31, 2026',view.message)
+  assert.equal(view.file,'beat-Kevin-Mok.png')
+  return Buffer.from(bytes)
+}
+const poster = await generate()
+assert.deepEqual(poster,await generate())
+execFileSync('python3',['-c',`
+import io,sys
+from PIL import Image
+im = Image.open(io.BytesIO(sys.stdin.buffer.read())).convert('RGB')
+assert im.size == (1920,1080)
+assert im.getpixel((0,0)) == (10,10,10)
+assert im.getpixel((96,690)) == (27,23,24)
+assert im.getpixel((96+52*33,723)) == (255,36,56)
+assert im.crop((300,100,1600,480)).getextrema()[0][1] >= 245
+`],{input:poster})
+if (process.argv.includes('--example')) writeFileSync('web/example.png',poster)
+else assert.deepEqual(poster,readFileSync('web/example.png'))
+const invalid = await connect(module,'../invalid')
+assert.equal(invalid.initial.url,'')
+const missing = await connect(module,'missing')
+assert.match(missing.receive(404,Buffer.alloc(0),font).view.message,/not found/)
+assert.equal(missing.receive(200,Buffer.alloc(65537),font).bytes.length,0)
+console.log('PASS 1920×1080 PNG, dates, peak pixel, repeat export and errors')

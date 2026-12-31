@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {copyFileSync,mkdirSync,readFileSync} from 'node:fs'
+import {parseArgs} from 'node:util'
+
+const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolean'}}})
+const files = ['index.html','style.css','host.js','bridge.js','beat.svg','beat.wasm',
+  'example.png','hack.png','hack-bold.woff2','LICENSE-Hack.md']
+const path = 'plans/prototype/beat'
+const root = 'https://bloodstack.dev/beat'
+if (values.verify) {
+  const redirect = await fetch(root,{redirect:'manual'})
+  assert.equal(new URL(redirect.headers.get('location'),root).href,root+'/')
+  await Promise.all(files.map(async file => {
+    const response = await fetch(root+'/'+(file === 'index.html' ? '' : file))
+    assert.equal(response.status,200,file)
+    if (file === 'beat.wasm') assert.match(response.headers.get('content-type'),/^application\/wasm/)
+    assert.ok(Buffer.from(await response.arrayBuffer()).equals(readFileSync('web/'+file)),file+' differs')
+  }))
+  console.log((values.plain?'':'✅ ')+root+'/ matches all '+files.length+' release files')
+} else {
+  const site = '../bloodstack'
+  assert.equal(execFileSync('git',['-C',site,'status','--porcelain','--',path],{encoding:'utf8'}),'',
+    'Review pending Beat site changes first')
+  execFileSync('pnpm',['test'],{stdio:'inherit'})
+  mkdirSync(site+'/'+path,{recursive:true})
+  for (const file of files) copyFileSync('web/'+file,site+'/'+path+'/'+file)
+  console.log((values.plain?'':'📦 ')+files.length+' files copied to '+site+'/'+path)
+}

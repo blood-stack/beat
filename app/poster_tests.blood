@@ -1,0 +1,24 @@
+namespace beat
+
+test "poster keeps long handles in bounds with separate date and calendar rows" {
+    let data = beatcore.parse(r#"{"contributions":[{"date":"2025-12-28","count":5662}]}"#)?
+    let masks = image.Image { w: 3040, h: 544, pixels: Vec.filled<u8>(3040*544*4,255) }
+    let frame = poster(data,"abcdefghijklmnopqrstuvwxyz1234567890123",masks)
+    assert frame.w == 1920
+    assert frame.h == 1080
+    assert pixel(frame.pixels,0,1079) == 0x0a0a0a
+    assert pixel(frame.pixels,960,300) > 0xea0000
+    assert pixel(frame.pixels,96,690) == 0xff2438
+    assert pixel(frame.pixels,96,972) == 0xf4f2ee
+    assert pixel(frame.pixels,1820,972) == 0xf4f2ee
+}
+
+test "red bloom fades outside the number" {
+    let pixels = background()
+    for y in 100u64..200 {
+        for x in 100u64..200 { put(mut pixels,x,y,0xff2438) }
+    }
+    bloom(mut pixels)
+    assert pixel(pixels,208,150) > pixel(pixels,260,150)
+    assert pixel(pixels,460,150) == 0x0a0a0a
+}

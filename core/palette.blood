@@ -1,0 +1,20 @@
+namespace beatcore
+
+pub fn mix(a: u32, b: u32, weight: u32) -> u32 {
+    let result = 0u32
+    for shift in [0u32,8,16] {
+        let first = (a >> shift) & 255
+        let last = (b >> shift) & 255
+        result |= ((first * (255-weight) + last * weight + 127) / 255) << shift
+    }
+    result
+}
+
+pub fn color(count: u64, peak: u64) -> u32 {
+    if count == 0 { return 0x1b1718 }
+    if count >= peak { return 0xff2438 }
+    let t = std.f64.log2(count.to_f64()) / std.f64.log2(peak.to_f64())
+    if t < 0.4 { return mix(0x650b19,0xb51029,(t*255.0/0.4).to_u32()) }
+    if t < 0.8 { return mix(0xb51029,0xea2a43,((t-0.4)*255.0/0.4).to_u32()) }
+    mix(0xea2a43,0xff2438,((t-0.8)*255.0/0.2).to_u32())
+}

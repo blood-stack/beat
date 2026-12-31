@@ -1,0 +1,55 @@
+namespace beat
+
+priv fn background() -> Vec<u8> {
+    let pixels = Vec.filled<u8>(1920*1080*4,10)
+    for i in 0u64..2073600 { pixels[i*4+3] = 255 }
+    move pixels
+}
+
+priv fn pixel(pixels: [u8], x: u64, y: u64) -> u32 {
+    let i = (y*1920+x)*4
+    (pixels[i].to_u32()<<16) | (pixels[i+1].to_u32()<<8) | pixels[i+2].to_u32()
+}
+
+priv fn put(mut pixels: Vec<u8>, x: u64, y: u64, color: u32) {
+    let i = (y*1920+x)*4
+    pixels[i] = (color>>16).to_u8()
+    pixels[i+1] = ((color>>8)&255).to_u8()
+    pixels[i+2] = (color&255).to_u8()
+}
+
+priv fn heatmap(mut pixels: Vec<u8>, data: beatcore.Calendar) {
+    // Draw all halos first so bright days never obscure their neighbors.
+    let step = std.num.min(33u64,1750/((data.offset+data.counts.len()+6)/7))
+    for halo in [true,false] {
+        for index in 0u64..data.counts.len() {
+            let count = data.counts[index]
+            let peak = count > 0 && count*4 >= data.peak*3
+            if halo && !peak { continue }
+            let day = data.offset+index
+            let cx = 96+day/7*step
+            let cy = 690+day%7*33
+            let color = beatcore.color(count,data.peak)
+            let radius = if halo { 34u64 } else { 13u64 }
+            for y in (cy-radius)..=(cy+radius) {
+                for x in (cx-radius)..=(cx+radius) {
+                    let dx = std.num.max(x,cx)-std.num.min(x,cx)
+                    let dy = std.num.max(y,cy)-std.num.min(y,cy)
+                    if halo {
+                        let square = dx*dx+dy*dy
+                        if square < 1156 {
+                            let strength = ((1156-square)*(1156-square)*90/1336336).to_u32()
+                            put(mut pixels,x,y,beatcore.mix(pixel(pixels,x,y),0xff1025,strength))
+                        }
+                    } else {
+                        let a = std.num.max(dx,10u64)-10
+                        let b = std.num.max(dy,10u64)-10
+                        if a*a+b*b > 13 { continue }
+                        let edge = peak && (dx == 13 || dy == 13)
+                        put(mut pixels,x,y,if edge { 0xff7882 } else { color })
+                    }
+                }
+            }
+        }
+    }
+}

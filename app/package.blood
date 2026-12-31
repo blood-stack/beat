@@ -1,0 +1,5 @@
+Package {
+    name: "beat"
+    deps: [Dep { name: "beatcore" }, Dep { name: "image", source: .Blood }]
+    ffi: Ffi { symbols: ["*"] }
+}

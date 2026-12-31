@@ -1,0 +1,27 @@
+namespace beatcore
+
+test "Saturday rolls into Sunday across a leap year" {
+    let calendar = parse(r#"{"contributions":[{"date":"2024-02-24","count":3,"level":1},{"date":"2024-02-25","count":12,"level":2}]}"#)?
+    assert calendar.offset == 6
+    assert calendar.total == 15
+    assert calendar.peak == 12
+    assert calendar.range == "FEB 24, 2024 - FEB 25, 2024"
+    assert ordinal("2024-03-01")? == ordinal("2024-02-28")? + 2
+    assert ordinal("2026-01-01")? == ordinal("2025-12-31")? + 1
+}
+
+test "zero activity has real dates and no invented peaks" {
+    let calendar = parse(r#"{"contributions":[{"date":"2025-12-28","count":0}]}"#)?
+    assert calendar.total == 0
+    assert calendar.peak == 0
+    assert calendar.offset == 0
+}
+
+test "reject invalid dates, nonconsecutive samples and malformed counts" {
+    for input in ["{}", "bad", r#"{"contributions":[]}"#,
+        r#"{"contributions":[{"date":"2023-02-29","count":1}]}"#,
+        r#"{"contributions":[{"date":"2025-12-28","count":-1}]}"#,
+        r#"{"contributions":[{"date":"2025-12-28","count":1},{"date":"2025-12-30","count":2}]}"#] {
+        assert (try parse(input)).is_err()
+    }
+}

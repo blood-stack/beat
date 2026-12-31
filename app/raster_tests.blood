@@ -1,0 +1,14 @@
+namespace beat
+
+test "a peak lights its edge and casts a local halo" {
+    let pixels = background()
+    let data = beatcore.parse(r#"{"contributions":[{"date":"2025-12-28","count":344},{"date":"2025-12-29","count":0}]}"#)?
+    heatmap(mut pixels,data)
+    assert pixel(pixels,96,690) == 0xff2438
+    assert pixel(pixels,96,677) != 0xff2438
+    assert pixel(pixels,96,674) > 0x0a0a0a
+    assert pixel(pixels,96,723) == 0x1b1718
+    assert pixel(pixels,96,756) == 0x0a0a0a
+    assert pixel(pixels,0,0) == 0x0a0a0a
+    assert pixels.len() == 1920*1080*4
+}

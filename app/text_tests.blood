@@ -1,0 +1,15 @@
+namespace beat
+
+test "thousands use visible comma groups without leading zeroes" {
+    assert grouped(0) == "0"
+    assert grouped(5662) == "5,662"
+    assert grouped(123456789) == "123,456,789"
+}
+
+test "all GitHub handle characters fit beside the dates" {
+    assert width(40,22) + width(27,22) < 1750
+    assert width(5,250) == 1250
+    assert glyph(44,true) == 10
+    assert glyph(57,true) == 9
+    assert glyph(64,false) == 32
+}

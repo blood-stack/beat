@@ -1,0 +1,23 @@
+namespace beat
+
+test "request accepts a trimmed GitHub login, including the 39 character limit" {
+    let view = begin("  @Kevin-Mok ")
+    assert view.url == "https://github-contributions-api.jogruber.de/v4/Kevin-Mok?y=last"
+    assert view.busy
+    assert begin("abcdefghijklmnopqrstuvwxyz1234567890123").busy
+    for bad in ["","a/b","ab?c","-a","a-","a--b","@","猫","abcdefghijklmnopqrstuvwxyz12345678901234"] {
+        assert !begin(bad).busy
+        assert begin(bad).url.is_empty()
+    }
+}
+
+test "missing accounts, throttling and malformed feeds never enable download" {
+    for code in [0u32,404,429,500,200] {
+        let result = finish("Kevin-Mok",code,"bad",[])
+        assert !result.view.busy
+        assert !result.view.message.is_empty()
+        assert result.png.is_empty()
+        assert result.view.file.is_empty()
+    }
+    assert finish("a",404,"",[]).view.message.contains("found")
+}

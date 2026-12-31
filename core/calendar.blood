@@ -1,0 +1,69 @@
+namespace beatcore
+
+@derive(Copy)
+pub struct InvalidCalendar {}
+@derive(std.Json)
+priv struct Day { date: str, count: u64 }
+
+@derive(std.Json)
+priv struct Feed { contributions: Vec<Day> }
+
+pub struct Calendar {
+    pub counts: Vec<u64>
+    pub offset: u64
+    pub total: u64
+    pub peak: u64
+    pub range: str
+}
+
+priv fn number(s: str) -> u64 fails { InvalidCalendar } {
+    std.num.parse_u64(s) ?? fail InvalidCalendar {}
+}
+
+// Gregorian day 1 was Monday. Sunday is row zero.
+priv fn ordinal(date: str) -> u64 fails { InvalidCalendar } {
+    if date.len() != 10 { fail InvalidCalendar {} }
+    for i in 0u64..10 {
+        let b = date.byte(i)
+        if i == 4 || i == 7 {
+            if b != 45 { fail InvalidCalendar {} }
+        } else if b < 48 || b > 57 { fail InvalidCalendar {} }
+    }
+    let year = number(date[0..4])?
+    let month = number(date[5..7])?
+    let day = number(date[8..10])?
+    if year == 0 || month < 1 || month > 12 || day == 0 { fail InvalidCalendar {} }
+    let lengths = [31u64,28,31,30,31,30,31,31,30,31,30,31]
+    if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { lengths[1] = 29 }
+    if day > lengths[month-1] { fail InvalidCalendar {} }
+    let y = year - 1
+    let n = 365*y + y/4 - y/100 + y/400 + day
+    for i in 0u64..(month-1) { n += lengths[i] }
+    n
+}
+
+priv fn label(date: str) -> str fails { InvalidCalendar } {
+    let months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    let month = months[number(date[5..7])?-1]
+    "$month ${number(date[8..10])?}, ${date[0..4]}"
+}
+
+pub fn parse(input: str) -> Calendar fails { InvalidCalendar } {
+    if input.len() > 65536 { fail InvalidCalendar {} }
+    let feed = std.json.decode<Feed>(input) ?? fail InvalidCalendar {}
+    let size = feed.contributions.len()
+    if size == 0 || size > 371 { fail InvalidCalendar {} }
+    let start = ordinal(feed.contributions[0].date)?
+    let counts = Vec.with_capacity<u64>(size)
+    let total = 0u64
+    let peak = 0u64
+    for day in feed.contributions {
+        if ordinal(day.date)? != start + counts.len() || day.count > 1000000 { fail InvalidCalendar {} }
+        counts.push(day.count)
+        total += day.count
+        peak = std.num.max(peak, day.count)
+    }
+    let first = label(feed.contributions[0].date)?
+    let last = label(feed.contributions[size-1].date)?
+    Calendar { counts: move counts, offset: start % 7, total, peak, range: "$first - $last" }
+}
