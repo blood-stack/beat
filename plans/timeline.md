@@ -403,6 +403,8 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
 - [x] Commit the fixtures, history loader, plan and prompt.
 - [ ] Run waves 1 to 4, one card at a time in this checkout.
   - [x] `range-core`: b108f69. The orchestrator's rerun of the done-check exited 0 with 6 of 6 tests.
+  - [x] `commits-core`: 0c34fb6. The orchestrator's rerun of the done-check exited 0 with 4 of 4 tests.
+    Accepted: titles are cut at 120 bytes, and the date formatter repeats checks from `core/calendar.blood`.
 - [ ] Get approval, then run wave 5.
 
 Starting state: clean `main` at 607dcd1. The loader was written during planning, so its tests have no recorded RED run.
