@@ -25,28 +25,30 @@ priv fn heatmap(mut pixels: Vec<u8>, data: beatcore.Calendar) {
         for index in 0u64..data.counts.len() {
             let count = data.counts[index]
             let peak = count > 0 && count*4 >= data.peak*3
-            if halo && !peak { continue }
+            if halo && count == 0 { continue }
             let day = data.offset+index
             let cx = 96+day/7*step
             let cy = 690+day%7*33
             let color = beatcore.color(count,data.peak)
-            let radius = if halo { 34u64 } else { 13u64 }
+            let radius = if !halo { 13u64 } else if peak { 48u64 } else { 32u64 }
             for y in (cy-radius)..=(cy+radius) {
                 for x in (cx-radius)..=(cx+radius) {
                     let dx = std.num.max(x,cx)-std.num.min(x,cx)
                     let dy = std.num.max(y,cy)-std.num.min(y,cy)
                     if halo {
                         let square = dx*dx+dy*dy
-                        if square < 1156 {
-                            let strength = ((1156-square)*(1156-square)*90/1336336).to_u32()
-                            put(mut pixels,x,y,beatcore.mix(pixel(pixels,x,y),0xff1025,strength))
+                        let area = radius*radius
+                        if square < area {
+                            let power = if peak { 215u64 } else { (color>>16).to_u64()/3 }
+                            let strength = ((area-square)*(area-square)*power/(area*area)).to_u32()
+                            put(mut pixels,x,y,beatcore.mix(pixel(pixels,x,y),if peak { 0xff3648 } else { 0xff1025 },strength))
                         }
                     } else {
                         let a = std.num.max(dx,10u64)-10
                         let b = std.num.max(dy,10u64)-10
                         if a*a+b*b > 13 { continue }
                         let edge = peak && (dx == 13 || dy == 13)
-                        put(mut pixels,x,y,if edge { 0xff7882 } else { color })
+                        put(mut pixels,x,y,if edge { 0xffdddd } else { color })
                     }
                 }
             }

@@ -1,0 +1,69 @@
+namespace beat
+
+priv fn pulse(frame: u32) -> u32 {
+    (128.0-127.0*std.f64.cos((frame%120).to_f64()*6.283185307179586/120.0)).to_u32()
+}
+
+// Airlock stores biased surface normals in RGB and coverage in alpha.
+priv fn liquid(r: u32, g: u32, b: u32, a: u32) -> u32 {
+    let slope = (r.to_i32()-128)*3+(g.to_i32()-128)*4
+    let shine = (slope*slope).to_u32()/2200
+    std.num.min(210u32,18+(255-b)/6+shine)*std.num.min(90u32,a)/90
+}
+
+priv fn light(raw: u32) -> u32 {
+    liquid(raw&255,(raw>>8)&255,(raw>>16)&255,raw>>24)
+}
+
+@export("unpack") pub fn unpack(src: u32, size: u32, dst: u32) -> u32 {
+    provide { std.Unsafe } {
+        let bytes = read_bytes(src,size,8388608)
+        let poster = image.png_decode(bytes,image.Caps { max_pixels: 2073600 },.Libpng) ?? return 0
+        if poster.w != 1920 || poster.h != 1080 { return 0 }
+        copy_to(dst,poster.pixels)
+    }
+}
+
+// The final second blends into the second before frame zero.
+@export("frame") pub fn frame(base: u32, surface: u32, intro: u32, dst: u32, tick: u32) {
+    provide { std.Unsafe } {
+        let src = std.ffi.MutPtr.from_raw<u32>(base.to_u64())
+        let out = std.ffi.MutPtr.from_raw<u32>(dst.to_u64())
+        let pool = std.ffi.MutPtr.from_raw<u32>(surface.to_u64())
+        let start = std.ffi.MutPtr.from_raw<u32>(intro.to_u64())
+        let fade = std.num.max(tick%240,180u32)-180
+        let wave = pulse(tick)
+        let field = Vec.filled<u32>(224*104,0)
+        for i in 0u64..23296 {
+            field[i] = (light(pool.read_at(i))*(60-fade)+light(start.read_at(i))*fade)/60
+        }
+        for y in 0u64..1080 {
+            let v = y*103*256/1080
+            let fy = (v%256).to_u32()
+            let row = v/256*224
+            for x in 0u64..1920 {
+                let u = x*223*256/1920
+                let fx = (u%256).to_u32()
+                let at = row+u/256
+                let upper = field[at]*(256-fx)+field[at+1]*fx
+                let lower = field[at+224]*(256-fx)+field[at+225]*fx
+                let wet = (upper*(256-fy)+lower*fy)/65536
+                let i = y*1920+x
+                let p = src.read_at(i)
+                let r = p&255
+                let g = (p>>8)&255
+                let b = (p>>16)&255
+                let grid = y >= 650 && y < 930
+                let distance = std.num.max(y,790u64)-std.num.min(y,790u64)
+                let ramp = (std.num.clamp(distance,110u64,220u64)-110).to_u32()
+                let ruby = wet*(550+7*ramp)/2200
+                let glow = if grid && r > 60 && g < 100 { wave*(r-60)/1100 } else { 0u32 }
+                let hot = if grid && r == 255 && g == 36 && b == 56 { 40+wave/2 } else { 0u32 }
+                let red = std.num.min(255u32,r+ruby*(255-r)/255+glow)
+                let green = std.num.min(255u32,g+ruby/13+hot)
+                let blue = std.num.min(255u32,b+ruby/6+hot)
+                out.write_at(i,0xff000000 | red | (green<<8) | (blue<<16))
+            }
+        }
+    }
+}

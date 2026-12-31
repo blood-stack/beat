@@ -200,3 +200,21 @@ outside the renderer's control.
 Milestone `feat: generate GitHub contribution posters in Blood` delivers
 the source and reproducible release. Production deployment belongs to
 Bloodstack's matching plan and release commit.
+
+## Animated export
+
+- [x] Test halos at low and peak intensity. Keep empty days dark and counts unchanged.
+- [x] Use Bloodstack's MIT Airlock simulation and Blood compositing for 240 frames.
+- [x] Verify 1920 × 1080, 60 fps, repeat seam, and both downloads in Chrome.
+- [x] Prepare the existing site route for publication. Roll back by reverting the release.
+
+The uploaded GIF guides the glow. Use a silent four-second MP4 for the loop.
+WebCodecs provides H.264 encoding, with the MIT mp4-muxer 5.2.2 package for
+container output because the pinned Blood packages lack MP4 support. Keep PNG
+available when hardware, browser or secure-context restrictions prevent encoding.
+
+The focused raster test failed on missing pulse, then passed all three cases.
+The npm archive matched its published SHA-512. The local Chrome check saved
+a 240-frame four-second H.264 clip and verified both PNGs. FFmpeg decoded
+240 distinct downscaled frames. Mean luma change at the seam was 0.20/255.
+The Tailscale sample matched the source. The site release uses 17 files.

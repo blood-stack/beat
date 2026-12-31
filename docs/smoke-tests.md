@@ -14,3 +14,8 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
 Run `node scripts/chrome.cjs URL` with Chrome installed and playwright-core
 available via NODE_PATH to exercise the responsive layout, invalid input,
 two live submissions and exact preview/download equality.
+
+- **Action** Generate a poster on HTTPS in Chrome. Wait for Download MP4, play, pause and save the loop.
+  **Expected** Fluid moves behind the poster, every active cell glows, and peak cells pulse. ffprobe reports 240 frames over four seconds at 1920 × 1080.
+- **Action** Start a second render before the first finishes.
+  **Expected** The old video disappears immediately and only the new handle becomes downloadable.

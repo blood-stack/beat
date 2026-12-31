@@ -1,6 +1,10 @@
 # Beat
 
-[Make a GitHub contribution poster](https://bloodstack.dev/beat/). Enter a GitHub username, choose **Generate**, then **Download PNG**. The preview and download use the same 1920 × 1080 image.
+[Make a GitHub contribution poster](https://bloodstack.dev/beat/). Enter a GitHub username, choose **Generate**, then **Download MP4** for a silent four-second loop at 1920 × 1080 and 60 fps. **Download PNG** saves the still heatmap immediately.
+
+[Watch the loop](https://bloodstack.dev/beat/example.mp4). Every active day glows. The strongest days pulse against Bloodstack’s Airlock fluid. Use Pause to freeze playback. Reduced-motion settings disable autoplay.
+
+Video export needs a secure context and a browser with WebCodecs H.264 encoding. Use the HTTPS site or localhost. A plain HTTP Tailscale address supports the example and PNG export. Rendering runs in a worker, and submitting another handle cancels it.
 
 ![Beat poster showing Kevin-Mok’s 5,662 contributions](web/example.png)
 
@@ -26,4 +30,8 @@ Run `pnpm test` with Python 3 and Pillow installed. This checks and lints Blood,
 
 [Hack Bold](web/LICENSE-Hack.md) and its precomputed atlas ship with the app. To rebuild the atlas, install Pillow, fontTools and Brotli and run `python3 scripts/atlas.py`. After an intentional rendering change, rebuild WASM and run `node scripts/verify.mjs --example` to update the sample. Review the image before publishing.
 
-Run `node scripts/publish.mjs` to test and copy the release into the sibling Bloodstack checkout. Review and commit the site changes there. After deployment run `node scripts/publish.mjs --verify` here to compare all ten assets against production.
+Run `node scripts/publish.mjs` to test and copy the release into the sibling Bloodstack checkout. Review and commit the site changes there. After deployment run `node scripts/publish.mjs --verify` here to compare all 17 assets against production.
+
+## Animation sources
+
+[Blood](app/motion.blood) shades the surface and composites frames. The [browser bridge](web/frames.js) advances Bloodstack’s [MIT Airlock module](web/LICENSE-blood). The [worker](web/encode.js) feeds frames to WebCodecs and packages H.264 with [mp4-muxer 5.2.2](web/LICENSE-mp4-muxer), copied from the npm release. Rebuild the sample after the PNG with `node scripts/movie.mjs` and FFmpeg with libx264. The browser check uses ffprobe.

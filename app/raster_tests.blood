@@ -12,3 +12,20 @@ test "a peak lights its edge and casts a local halo" {
     assert pixel(pixels,0,0) == 0x0a0a0a
     assert pixels.len() == 1920*1080*4
 }
+
+test "low days glow while the peak has a brighter halo and hot rim" {
+    let pixels = background()
+    let data = beatcore.parse(r#"{"contributions":[{"date":"2025-12-28","count":1},{"date":"2025-12-29","count":0},{"date":"2025-12-30","count":344}]}"#)?
+    heatmap(mut pixels,data)
+    assert pixel(pixels,80,690) > 0x0a0a0a
+    assert pixel(pixels,80,756) > pixel(pixels,80,690)
+    assert pixel(pixels,83,756) >= 0xffcccc
+    assert pixel(pixels,96,723) == 0x1b1718
+}
+
+test "motion closes seamlessly and light follows the bright days" {
+    assert pulse(0) == pulse(240)
+    assert pulse(60) != pulse(0)
+    assert liquid(128,128,255,0) == 0
+    assert liquid(184,207,90,255) > 0
+}

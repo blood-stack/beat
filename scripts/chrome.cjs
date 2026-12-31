@@ -14,11 +14,13 @@ async function check(browser) {
     await page.setViewportSize({width, height:844})
     await poster.evaluate(image => image.decode())
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    for (const field of [input, page.locator('button'), poster, link]) {
+    for (const field of [input, page.locator('form button'), poster, link]) {
       const box = await field.boundingBox()
       assert(box && box.x >= 0 && box.x + box.width <= width && box.height > 0)
     }
   }
+  const movie = page.locator('#movie')
+  assert.equal(await movie.getAttribute('href'),'./example.mp4')
   await input.fill('a/b')
   await input.press('Enter')
   await page.getByText('Enter a valid GitHub username.').waitFor()
@@ -26,7 +28,7 @@ async function check(browser) {
   for (const [width,name] of [[390,'Kevin-Mok'],[1280,'octocat']]) {
     await page.setViewportSize({width,height:844})
     await input.fill(name)
-    await page.locator('button').click()
+    await page.locator('form button').click()
     await page.waitForFunction(name => document.querySelector('#download[href^="blob:"]')?.download === 'beat-'+name+'.png', name)
     await poster.evaluate(image => image.decode())
     const src = await poster.getAttribute('src')
@@ -38,6 +40,21 @@ async function check(browser) {
     const [file] = await Promise.all([page.waitForEvent('download'),link.click()])
     assert.equal(file.suggestedFilename(),'beat-'+name+'.png')
     assert.deepEqual(readFileSync(await file.path()),Buffer.from(bytes))
+    if (name === 'Kevin-Mok') {
+      await page.locator('#movie[href^="blob:"]').waitFor({timeout:120000})
+      const [clip] = await Promise.all([page.waitForEvent('download'),movie.click()])
+      assert.equal(clip.suggestedFilename(),'beat-Kevin-Mok.mp4')
+      const metadata = require('node:child_process').execFileSync('ffprobe',['-v','error','-count_frames',
+        '-select_streams','v:0','-show_entries','stream=width,height,avg_frame_rate,nb_read_frames,duration',
+        '-of','json',await clip.path()])
+      const [stream] = JSON.parse(metadata).streams
+      assert.equal(stream.width,1920)
+      assert.equal(stream.height,1080)
+      assert.equal(stream.nb_read_frames,'240')
+      assert(Math.abs(Number(stream.duration)-4)<0.001)
+      assert.equal(await page.locator('video').getAttribute('src'),await movie.getAttribute('href'))
+      console.log('PASS MP4',stream)
+    }
     console.log('PASS', width, await poster.getAttribute('alt'), bytes.length, 'identical bytes')
   }
   assert.deepEqual(errors,[])
