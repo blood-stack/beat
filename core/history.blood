@@ -1,0 +1,50 @@
+namespace beatcore
+
+pub struct History { pub first: u64, pub counts: Vec<u32> }
+
+@derive(Copy)
+pub struct Date { pub year: u64, pub month: u64, pub day: u64 }
+
+// Inverse of ordinal: Gregorian day 1 is 0001-01-01.
+pub fn date(day: u64) -> Date {
+    let z = day + 305
+    let era = z / 146097
+    let doe = z % 146097
+    let yoe = (doe - doe/1460 + doe/36524 - doe/146096) / 365
+    let doy = doe - (365*yoe + yoe/4 - yoe/100)
+    let mp = (5*doy + 2) / 153
+    let month = if mp < 10 { mp + 3 } else { mp - 9 }
+    let year = yoe + era*400 + (if month <= 2 { 1u64 } else { 0u64 })
+    Date { year, month, day: doy - (153*mp + 2)/5 + 1 }
+}
+
+// The feed lists years newest first. Later days and leading idle days are dropped.
+pub fn history(input: str, today: str) -> History fails { InvalidCalendar } {
+    if input.len() > 524288 { fail InvalidCalendar {} }
+    let feed = std.json.decode<Feed>(input) ?? fail InvalidCalendar {}
+    let size = feed.contributions.len()
+    if size == 0 || size > 8036 { fail InvalidCalendar {} }
+    let last = ordinal(today)?
+    let days = Vec.with_capacity<u64>(size)
+    let first = ordinal(feed.contributions[0].date)?
+    for item in feed.contributions {
+        let day = ordinal(item.date)?
+        if item.count > 1000000 { fail InvalidCalendar {} }
+        first = std.num.min(first, day)
+        days.push(day)
+    }
+    let slots = Vec.filled<u32>(size, 0)
+    let seen = Vec.filled<bool>(size, false)
+    for i in 0u64..size {
+        let at = days[i] - first
+        if at >= size || seen[at] { fail InvalidCalendar {} }
+        seen[at] = true
+        slots[at] = feed.contributions[i].count.to_u32()
+    }
+    let end = if last < first { 0u64 } else { std.num.min(size, last - first + 1) }
+    let start = 0u64
+    while start < end && slots[start] == 0 { start += 1 }
+    let counts = Vec.with_capacity<u32>(end - start)
+    for i in start..end { counts.push(slots[i]) }
+    History { first: first + start, counts: move counts }
+}
