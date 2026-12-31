@@ -5,3 +5,5 @@ Use vector text animators for oversized Bloodshot type. Preflight the
 largest glyphs and test the delivery codec separately on Linux.
 Check flash area on the encoded sequence, including cuts. Moving a grid
 of saturated cells quickly can trigger repeated red transitions.
+
+Wait for film encoding to finish and count decoded frames on the staged site copy before shipping.

@@ -26,3 +26,5 @@ two live submissions and exact preview/download equality.
   **Expected** The numbers read 266, 2,750, 344 and 5,662. No cropped digits or competing labels.
 - **Action** Probe the MP4 with ffprobe and run `bloodshot qa --video .blood/beat-highlight.mp4`.
   **Expected** All 840 frames decode at 1920 × 1080, 60 fps. Check the three cuts and the final poster hold.
+- **Action** Play the 14-second example and copy the prompt after generating two different posters.
+  **Expected** Each copy includes the corresponding handle. If clipboard access is blocked, the text is selected for manual copying. Only GET requests are needed.

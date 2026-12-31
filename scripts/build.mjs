@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {mkdirSync, renameSync, rmSync} from 'node:fs'
+import {copyFileSync, mkdirSync, renameSync, rmSync} from 'node:fs'
 
 mkdirSync('.blood', {recursive:true})
 const temp = '.blood/beat-' + process.pid + '.wasm'
@@ -8,6 +8,7 @@ try {
     stdio:'inherit', env:{...process.env, BLOOD_WASM_LD:process.env.BLOOD_WASM_LD || 'wasm-ld-19'}
   })
   renameSync(temp,'web/beat.wasm')
+  copyFileSync("prompts/beat-film.md", "web/beat-film.md")
 } finally {
   rmSync(temp,{force:true})
 }

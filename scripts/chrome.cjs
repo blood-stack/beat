@@ -6,7 +6,12 @@ async function check(browser) {
   const page = await browser.newPage({acceptDownloads:true})
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+  const writes = []
+  page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()) })
   await page.goto(process.argv[2])
+  assert.equal(await page.locator('#highlight').count(),1)
+  await page.waitForFunction(() => document.querySelector('#highlight').duration === 14)
   const input = page.getByLabel('GitHub username')
   const poster = page.locator('#poster')
   const link = page.locator('#download')
@@ -31,6 +36,10 @@ async function check(browser) {
     await page.locator('form button').click()
     await page.waitForFunction(name => document.querySelector('#download[href^="blob:"]')?.download === 'beat-'+name+'.png', name)
     await poster.evaluate(image => image.decode())
+    await page.locator('#copy').click()
+    await page.getByText('Copied', {exact:true}).waitFor()
+    const prompt = await page.evaluate(() => navigator.clipboard.readText())
+    assert(prompt.includes('@'+name) && prompt.includes('Bloodshot'))
     const src = await poster.getAttribute('src')
     assert.equal(await link.getAttribute('href'),src)
     const bytes = await poster.evaluate(async image => {
@@ -52,11 +61,12 @@ async function check(browser) {
       assert.equal(stream.height,1080)
       assert.equal(stream.nb_read_frames,'240')
       assert(Math.abs(Number(stream.duration)-4)<0.001)
-      assert.equal(await page.locator('video').getAttribute('src'),await movie.getAttribute('href'))
+      assert.equal(await page.locator('.stage video').getAttribute('src'),await movie.getAttribute('href'))
       console.log('PASS MP4',stream)
     }
     console.log('PASS', width, await poster.getAttribute('alt'), bytes.length, 'identical bytes')
   }
+  assert.deepEqual(writes,[])
   assert.deepEqual(errors,[])
 }
 chromium.launch({channel:'chrome'}).then(async browser => {

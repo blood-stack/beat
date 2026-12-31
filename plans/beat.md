@@ -245,3 +245,9 @@ and 14.000 seconds. Picture QA passed with no flash violations or warnings.
 A four-frame contact sheet confirmed the intended numbers. The final MP4
 copy matched byte-for-byte and project verify-package passed for the
 editable timeline, its movie and font. Delivery is local and silent.
+
+## Publish the film
+
+- [x] Confirm Chrome fails on the missing highlight before adding it.
+- [x] Keep local PNG and loop generation. Serve a compressed example and a selectable coding-agent prompt as static files.
+- [x] Local Chrome passed clipboard and byte-identical PNG downloads for two handles. Check production parity after deployment. The public feed must remain reachable. Revert the paired source and site commits to roll back.

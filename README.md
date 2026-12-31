@@ -30,7 +30,7 @@ Run `pnpm test` with Python 3 and Pillow installed. This checks and lints Blood,
 
 [Hack Bold](web/LICENSE-Hack.md) and its precomputed atlas ship with the app. To rebuild the atlas, install Pillow, fontTools and Brotli and run `python3 scripts/atlas.py`. After an intentional rendering change, rebuild WASM and run `node scripts/verify.mjs --example` to update the sample. Review the image before publishing.
 
-Run `node scripts/publish.mjs` to test and copy the release into the sibling Bloodstack checkout. Review and commit the site changes there. After deployment run `node scripts/publish.mjs --verify` here to compare all 17 assets against production.
+Run `node scripts/publish.mjs` to test and copy the release into the sibling Bloodstack checkout. Review and commit the site changes there. After deployment run `node scripts/publish.mjs --verify` here to compare all 19 assets against production.
 
 ## Animation sources
 
@@ -50,3 +50,9 @@ The four shots show active days, December contributions, the busiest day
 and the complete poster. The December bars use the real daily counts.
 To edit elsewhere, use `bloodshot project package .blood/beat.json -o beat-film`
 and include the Hack and Airlock notices from web/ when sharing the source assets.
+
+[Watch the 14-second example](https://bloodstack.dev/beat/highlight.mp4).
+For another account, generate its poster and choose **Copy prompt**. Paste the
+[personalized instructions](prompts/beat-film.md) into a local coding agent
+to adapt the sample timeline. The site serves a static film and never runs
+the agent. Publishing requires ffprobe to check all 840 frames.

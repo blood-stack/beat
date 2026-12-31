@@ -5,7 +5,7 @@ import {parseArgs} from 'node:util'
 
 const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolean'}}})
 const files = ['index.html','style.css','host.js','bridge.js','beat.svg','beat.wasm',
-  'example.mp4','frames.js','encode.js','fluid.wasm','LICENSE-blood','mp4-muxer.mjs','LICENSE-mp4-muxer',
+  'highlight.mp4','beat-film.md','example.mp4','frames.js','encode.js','fluid.wasm','LICENSE-blood','mp4-muxer.mjs','LICENSE-mp4-muxer',
   'example.png','hack.png','hack-bold.woff2','LICENSE-Hack.md']
 const path = 'plans/prototype/beat'
 const root = 'https://bloodstack.dev/beat'
@@ -26,5 +26,8 @@ if (values.verify) {
   execFileSync('pnpm',['test'],{stdio:'inherit'})
   mkdirSync(site+'/'+path,{recursive:true})
   for (const file of files) copyFileSync('web/'+file,site+'/'+path+'/'+file)
+  const frames = execFileSync('ffprobe',['-v','error','-count_frames','-select_streams','v:0',
+    '-show_entries','stream=nb_read_frames','-of','csv=p=0',site+'/'+path+'/highlight.mp4'])
+  assert.equal(frames.toString().trim(),'840','Incomplete Bloodshot highlight')
   console.log((values.plain?'':'📦 ')+files.length+' files copied to '+site+'/'+path)
 }

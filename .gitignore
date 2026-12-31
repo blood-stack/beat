@@ -3,3 +3,4 @@ node_modules/
 web/beat.wasm
 .vercel/
 .playwright-cli/
+web/beat-film.md
