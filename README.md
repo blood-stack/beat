@@ -68,6 +68,15 @@ The four shots show active days, December contributions, the busiest day and the
 
 For another account, generate its poster and choose **Copy prompt**, then paste the [personalized instructions](prompts/beat-film.md) into a local coding agent to adapt the sample timeline. The site serves a static film and never runs the agent. Publishing requires ffprobe to check both films for 840 and 420 frames.
 
+## Bloodstack commit highlight
+
+Watch the [10-second cut](assets/bloodstack-2x.mp4) or the [17-second cut](assets/bloodstack.mp4).
+Both end with a three-second invitation to [bloodstack.dev](https://bloodstack.dev/).
+
+The [daily snapshot](assets/bloodstack-commits.json) counts @Kevin-Mok’s 1,548 GitHub commit contributions in Blood Stack during 2026. All eight active days fell on December 24–31. The organization-filtered GitHub GraphQL contributionsCollection includes private activity visible to the account. The film uses aggregate counts only. Public commit search can show a different total.
+
+To rebuild, run `pnpm build` and `scripts/render-bloodstack` with the film dependencies above, Pillow, FFmpeg with librsvg and libx264, and [Bloodstack](https://github.com/blood-stack/bloodstack) checked out at `../bloodstack` for the wordmark. The script checks both cuts before copying each to `assets/`.
+
 ## Data and privacy
 
 The initial example uses a [saved public response](assets/kevin-mok.json) from December 31, 2026. Generating a poster sends the entered username to the [GitHub Contributions API](https://github-contributions-api.jogruber.de/). Its cache, rate limits and GitHub visibility settings affect the result. Beat uses no access token or storage. Failed requests never substitute the example.

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shot=${BLOODSHOT:-bloodshot}
+dir=.blood/stack
+mkdir -p "$dir"
+python3 scripts/film.py --bloodstack
+ffmpeg -v error -y -width 1480 -i ../bloodstack/plans/prototype/bloodstack-logo.svg "$dir/logo.png"
+node scripts/movie.mjs --bloodstack
+for project in beat visit; do
+    "$shot" project validate "$dir/$project.json" --preflight
+    "$shot" project render "$dir/$project.json" --no-audio --progress --replace -o "$dir/$project.mp4"
+done
+for speed in 1 2; do
+    name=bloodstack
+    if [[ $speed == 2 ]]; then name=bloodstack-2x; fi
+    ffmpeg -v error -y -i "$dir/beat.mp4" -i "$dir/visit.mp4" \
+        -filter_complex "[0:v]setpts=PTS/$speed,fps=60[v];[v][1:v]concat=n=2:v=1:a=0" \
+        -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$dir/$name.mp4"
+    "$shot" qa --video "$dir/$name.mp4"
+    frames=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$dir/$name.mp4")
+    [[ $frames == $((840/speed+180)) ]]
+    cp "$dir/$name.mp4" "assets/$name.mp4"
+done

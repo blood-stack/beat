@@ -28,3 +28,8 @@ two live submissions and exact preview/download equality.
   **Expected** All 840 frames decode at 1920 × 1080, 60 fps. Check the three cuts and the final poster hold.
 - **Action** Play the 7-second 2× example, check the 14-second original download and copy the prompt after generating two different posters.
   **Expected** Each copy includes the corresponding handle. If clipboard access is blocked, the text is selected for manual copying. Only GET requests are needed.
+
+## Bloodstack commit highlight
+
+- **Action** Play both Bloodstack films linked in the README.
+  **Expected** Hack Bold titles show eight active days, 1,548 commits and 278 on December 28. The calendar lights only the last eight dates. The logo and “Explore bloodstack.dev” close both cuts at normal speed.
