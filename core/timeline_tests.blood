@@ -1,0 +1,115 @@
+namespace beatcore
+
+test "reversed and oversized bounds are clamped" {
+    let counts = Vec.filled<u32>(10, 2)
+    counts[3] = 7
+    let h = History { first: ordinal("2026-01-01")?, counts: move counts }
+    let inverted = select(h, 8, 2)
+    assert inverted.from == 2
+    assert inverted.to == 8
+    assert inverted.total == 19
+    assert inverted.active == 7
+    assert inverted.best == 3
+    assert inverted.best_count == 7
+    assert inverted.grain == "day"
+    assert inverted.bars.len() == 7
+    assert inverted.bars[0].from == 2
+    assert inverted.bars[6].to == 8
+    let oversized = select(h, 0, 999)
+    assert oversized.to == 9
+    assert oversized.total == 25
+    assert oversized.bars[9].to == 9
+    let beyond = select(h, 99, 42)
+    assert beyond.from == 9
+    assert beyond.to == 9
+    assert iso(ordinal("2026-12-31")?) == "2026-12-31"
+    assert pretty(ordinal("2026-12-31")?) == "DEC 31, 2026"
+}
+
+test "weeks start on Sunday and clip at the edges" {
+    // 2024-01-03 is a Wednesday, so the first week ends four days later.
+    let counts = Vec.filled<u32>(120, 0)
+    for i in 0u64..120 { counts[i] = (i+1).to_u32() }
+    let h = History { first: ordinal("2024-01-03")?, counts: move counts }
+    let clipped = select(h, 13, 112)
+    assert clipped.grain == "week"
+    assert clipped.bars.len() == 15
+    assert clipped.bars[0].from == 13
+    assert clipped.bars[0].to == 17
+    assert clipped.bars[0].total == 80
+    assert clipped.bars[1].from == 18
+    assert clipped.bars[1].to == 24
+    assert clipped.bars[1].total == 154
+    let last = clipped.bars[14]
+    assert last.from == 109
+    assert last.to == 112
+    assert last.total == 446
+    assert clipped.total == 6350
+    assert clipped.active == 100
+}
+
+test "months clip at the edges" {
+    let counts = Vec.filled<u32>(1200, 1)
+    let h = History { first: ordinal("2024-01-01")?, counts: move counts }
+    let s = select(h, 14, 1199)
+    assert s.grain == "month"
+    assert s.total == 1186
+    assert s.active == 1186
+    assert s.bars[0].from == 14
+    assert s.bars[0].to == 30
+    assert s.bars[0].total == 17
+    assert s.bars[1].from == 31
+    let last = s.bars[s.bars.len()-1]
+    assert last.to == 1199
+    assert last.total == 1199 - last.from + 1
+}
+
+test "ninety-two days stay daily and ninety-three become weekly" {
+    let counts = Vec.filled<u32>(365, 1)
+    let h = History { first: ordinal("2025-01-01")?, counts: move counts }
+    let daily = select(h, 100, 191)
+    assert daily.grain == "day"
+    assert daily.bars.len() == 92
+    assert daily.bars[0].from == 100
+    assert daily.bars[0].to == 100
+    assert daily.bars[0].total == 1
+    assert daily.bars[0].height == 1000
+    assert daily.bars[0].color == 0xff2438
+    assert daily.bars[91].to == 191
+    let weekly = select(h, 100, 192)
+    assert weekly.grain == "week"
+    assert weekly.bars.len() == 14
+    assert weekly.bars[0].from == 100
+    assert weekly.bars[0].to == 101
+    assert weekly.bars[0].total == 2
+    assert weekly.bars[0].height == 285
+    assert weekly.bars[1].from == 102
+    assert weekly.bars[1].total == 7
+    assert weekly.bars[1].height == 1000
+    let last = weekly.bars[13]
+    assert last.from == 186
+    assert last.to == 192
+    assert last.total == 7
+    let sum = 0u64
+    for i in 0u64..weekly.bars.len() { sum += weekly.bars[i].total }
+    assert sum == 93
+}
+
+test "an empty history has no bars" {
+    let h = History { first: 1u64, counts: Vec.new<u32>() }
+    let empty = select(h, 0, 100)
+    assert empty.from == 0
+    assert empty.to == 0
+    assert empty.total == 0
+    assert empty.active == 0
+    assert empty.best_count == 0
+    assert empty.bars.is_empty()
+    assert overview(h).is_empty()
+}
+
+test "the overview skips idle weeks" {
+    let counts = Vec.filled<u32>(21, 1)
+    for i in 7u64..14 { counts[i] = 0 }
+    let h = History { first: ordinal("2026-12-27")?, counts: move counts }
+    assert overview(h) == "M0 100V0H7V100ZM14 100V0H20V100Z"
+}

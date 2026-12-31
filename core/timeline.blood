@@ -1,0 +1,122 @@
+namespace beatcore
+
+@derive(Copy)
+pub struct Bar { pub from: u64, pub to: u64, pub total: u64, pub height: u32, pub color: u32 }
+
+pub struct Selection {
+    pub from: u64, pub to: u64, pub total: u64, pub active: u64
+    pub best: u64, pub best_count: u64, pub grain: str, pub bars: Vec<Bar>
+}
+
+pub fn iso(day: u64) -> str {
+    let d = date(day)
+    let m = if d.month < 10 { "0${d.month}" } else { "${d.month}" }
+    let n = if d.day < 10 { "0${d.day}" } else { "${d.day}" }
+    "${d.year}-$m-$n"
+}
+
+pub fn pretty(day: u64) -> str {
+    let d = date(day)
+    let months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    "${months[d.month-1]} ${d.day}, ${d.year}"
+}
+
+// A day, the Sunday that starts its week, or its calendar month.
+priv fn bucket(day: u64, grain: str) -> u64 {
+    if grain == "day" { return day }
+    if grain == "week" { return day - day % 7 }
+    let d = date(day)
+    d.year*12 + d.month
+}
+
+pub fn select(h: History, from: u64, to: u64) -> Selection {
+    let n = h.counts.len()
+    if n == 0 {
+        return Selection { from: 0, to: 0, total: 0, active: 0, best: 0, best_count: 0,
+                           grain: "day", bars: Vec.new<Bar>() }
+    }
+    let last = n - 1
+    let low = std.num.min(from, last)
+    let high = std.num.min(to, last)
+    let first = std.num.min(low, high)
+    let end = std.num.max(low, high)
+    let span = end - first + 1
+    let grain = if span <= 92 { "day" } else if span <= 1096 { "week" } else { "month" }
+    let bars = Vec.with_capacity<Bar>(span)
+    let total = 0u64
+    let active = 0u64
+    let best = first
+    let best_count = 0u64
+    let open = false
+    let key = 0u64
+    let bar_from = first
+    let bar_to = first
+    let bar_total = 0u64
+    for i in first..=end {
+        let count = h.counts[i].to_u64()
+        let this = bucket(h.first + i, grain)
+        total += count
+        if count > 0 { active += 1 }
+        if count > best_count {
+            best_count = count
+            best = i
+        }
+        if !open || this != key {
+            if open {
+                bars.push(Bar { from: bar_from, to: bar_to, total: bar_total, height: 0, color: 0 })
+            }
+            open = true
+            key = this
+            bar_from = i
+            bar_total = 0
+        }
+        bar_total += count
+        bar_to = i
+    }
+    if open {
+        bars.push(Bar { from: bar_from, to: bar_to, total: bar_total, height: 0, color: 0 })
+    }
+    let peak = 0u64
+    for i in 0u64..bars.len() { peak = std.num.max(peak, bars[i].total) }
+    let filled = Vec.with_capacity<Bar>(bars.len())
+    for i in 0u64..bars.len() {
+        let bar = bars[i]
+        let height = if bar.total == 0 { 0u32 } else {
+            std.num.max(20u64, bar.total*1000/peak).to_u32()
+        }
+        filled.push(Bar { from: bar.from, to: bar.to, total: bar.total, height: height,
+                          color: color(bar.total, peak) })
+    }
+    Selection { from: first, to: end, total: total, active: active, best: best,
+                best_count: best_count, grain: grain, bars: move filled }
+}
+
+pub fn overview(h: History) -> str {
+    let n = h.counts.len()
+    if n == 0 { return "" }
+    let last = n - 1
+    let peak = 0u64
+    let start = 0u64
+    while start < n {
+        let stop = std.num.min(last, start + 6)
+        let sum = 0u64
+        for i in start..=stop { sum += h.counts[i].to_u64() }
+        peak = std.num.max(peak, sum)
+        start += 7
+    }
+    if peak == 0 { return "" }
+    let path = ""
+    let x = 0u64
+    while x < n {
+        let stop = std.num.min(last, x + 6)
+        let sum = 0u64
+        for i in x..=stop { sum += h.counts[i].to_u64() }
+        if sum > 0 {
+            let rise = std.num.max(2u64, std.f64.round(100.0*std.f64.sqrt(sum.to_f64()/peak.to_f64())).to_u64())
+            let x2 = std.num.min(last, x + 7)
+            path.push("M$x 100V${100-rise}H${x2}V100Z")
+        }
+        x += 7
+    }
+    move path
+}

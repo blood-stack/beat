@@ -209,7 +209,8 @@ opencode run -m 'opendesign/deepseek-v4.1-flash-eco' "Read prompts/timeline-card
 
 ### range-core
 
-- [ ] **Goal:** any window returns correct totals and bars.
+- [x] **Goal:** any window returns correct totals and bars.
+- **Evidence:** `blood check && blood lint && blood test --release core/timeline_tests.blood` printed `passed=6 failed=0`, and the full `blood test --release` printed `passed=25 failed=0`. A Python replica of `select` and `overview` reproduced all five rows of "Expected values", including 119 month bars, 53 week bars and the 344 peak.
 - **Launch value:** `card=range-core`
 - **Read:** `core/history.blood`, `core/calendar.blood`, `core/palette.blood`.
 - **Steps:** Write `iso` and `pretty` from `date`. In `select`, walk the days once and start a new
