@@ -1,0 +1,64 @@
+namespace beat
+
+test "valid names open the full feed and invalid ones explain" {
+    let good = open_view("Kevin-Mok")
+    assert good.url == "https://github-contributions-api.jogruber.de/v4/Kevin-Mok"
+    assert good.name == "Kevin-Mok"
+    assert good.message.is_empty()
+    let bad = open_view("../invalid")
+    assert bad.url.is_empty()
+    assert bad.name.is_empty()
+    assert bad.message == "Enter a valid GitHub username."
+}
+
+test "a single day reads as one contribution and one active day" {
+    let counts = Vec.with_capacity<u32>(1)
+    counts.push(1)
+    let h = beatcore.History { first: 739981, counts: move counts }
+    let s = counts_of(h, 0, 0)
+    assert s.headline == "1 contribution"
+    assert s.detail == "1 active day · busiest DEC 31, 2026 with 1"
+    assert s.grain == "day"
+    assert s.start == "2026-12-31"
+    assert s.end == "2026-12-31"
+    assert s.bars.len() == 1
+    assert s.bars[0].label == "DEC 31, 2026 · 1 contribution"
+    assert s.bars[0].height == 1000
+    assert s.bars[0].color == 0xff2438
+}
+
+test "a quiet window says so and keeps zero bars standing" {
+    let counts = Vec.filled<u32>(3, 0)
+    let h = beatcore.History { first: 739979, counts: move counts }
+    let s = counts_of(h, 0, 2)
+    assert s.headline == "0 contributions"
+    assert s.detail == "No contributions in this period"
+    assert s.grain == "day"
+    assert s.bars.len() == 3
+    let none = counts_of(beatcore.History { first: 1, counts: Vec.new<u32>() }, 0, 100)
+    assert none.headline == "0 contributions"
+    assert none.start.is_empty()
+    assert none.bars.is_empty()
+}
+
+test "the search url carries the window, the page and the name" {
+    let q = search("Kevin-Mok", 739951, 739981, 0)
+    assert q.url == "https://api.github.com/search/commits?q=author:Kevin-Mok+author-date:2026-12-01..2026-12-31&sort=author-date&order=desc&per_page=30&page=1"
+    assert search("../bad", 1, 2, 3).url.is_empty()
+}
+
+test "commit errors name the wait and the account" {
+    assert commits_view("", 403, 6).message
+        == "GitHub's search limit is reached. Try again in 6 seconds."
+    assert commits_view("", 429, 12).message
+        == "GitHub's search limit is reached. Try again in 12 seconds."
+    assert commits_view("", 422, 0).message == "Commit search is unavailable for this account."
+    assert commits_view("", 500, 0).message == "Could not load commits. Try again."
+    assert commits_view("not json", 200, 0).message == "Could not load commits. Try again."
+    let none = commits_view(r#"{"total_count":0,"items":[]}"#, 200, 0)
+    assert none.message.is_empty()
+    assert none.headline == "No public commits in this period"
+    assert none.items.is_empty()
+    let one = commits_view(r#"{"total_count":1,"items":[]}"#, 200, 0)
+    assert one.headline == "1 public commit"
+}

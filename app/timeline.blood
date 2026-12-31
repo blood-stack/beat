@@ -1,0 +1,186 @@
+namespace beat
+
+// The timeline page reads five exports. Each one writes a derived view to the
+// host's view buffer and returns its length. Bars, dates, totals and labels all
+// come from `beatcore`; the page only writes them into the DOM.
+
+@derive(std.Json)
+priv struct OpenView { url: str, name: str, message: str }
+
+@derive(Copy, std.Json)
+priv struct YearView { year: u64, from: u64, to: u64 }
+
+@derive(std.Json)
+priv struct LoadView { message: str, days: u32, first: u64, path: str, years: Vec<YearView> }
+
+@derive(std.Json)
+priv struct BarView { from: u64, to: u64, height: u32, color: u32, label: str }
+
+@derive(std.Json)
+priv struct SelectView {
+    from: u64, to: u64, start: str, end: str
+    headline: str, detail: str, grain: str, bars: Vec<BarView>
+}
+
+@derive(std.Json)
+priv struct SearchView { url: str }
+
+@derive(std.Json)
+priv struct CommitView { sha: str, title: str, repo: str, url: str, day: str, time: str }
+
+@derive(std.Json)
+priv struct CommitsView { message: str, total: u64, headline: str, items: Vec<CommitView> }
+
+// The host owns up to 8,036 day slots. Anything longer is rejected as empty.
+priv fn day_slots(src: u32, n: u32) -> Vec<u32> needs { std.Unsafe } {
+    if n.to_u64() > 8036 { return Vec.new<u32>() }
+    let source = std.ffi.MutPtr.from_raw<u32>(src.to_u64())
+    let out = Vec.with_capacity<u32>(n.to_u64())
+    for i in 0u64..n.to_u64() { out.push(source.read_at(i)) }
+    move out
+}
+
+priv fn write_slots(dst: u32, counts: Vec<u32>) -> u32 needs { std.Unsafe } {
+    let target = std.ffi.MutPtr.from_raw<u32>(dst.to_u64())
+    for i in 0u64..counts.len() { target.write_at(i, counts[i]) }
+    counts.len().to_u32()
+}
+
+// One contiguous run per calendar year, newest first.
+priv fn years_of(h: beatcore.History) -> Vec<YearView> {
+    let out = Vec.new<YearView>()
+    let n = h.counts.len()
+    let i = 0u64
+    while i < n {
+        let year = beatcore.date(h.first + i).year
+        let from = i
+        while i < n && beatcore.date(h.first + i).year == year { i += 1 }
+        out.push(YearView { year: year, from: from, to: i-1 })
+    }
+    out.reverse()
+    move out
+}
+
+priv fn empty_load(message: str) -> LoadView {
+    LoadView { message: message.clone(), days: 0, first: 0, path: "", years: Vec.new<YearView>() }
+}
+
+priv fn load(feed: str, code: u32, today: str, dst: u32) -> LoadView needs { std.Unsafe } {
+    if code == 404 { return empty_load("GitHub account not found. Check the spelling.") }
+    if code == 429 { return empty_load("Too many requests. Try again in a minute.") }
+    if code != 200 { return empty_load("Could not load contributions. Try again.") }
+    let h = beatcore.history(feed, today) ?? return empty_load("Invalid contribution data. Try again later.")
+    let total = 0u64
+    for i in 0u64..h.counts.len() { total += h.counts[i].to_u64() }
+    if h.counts.len() == 0 || total == 0 { return empty_load("No public contributions yet.") }
+    let path = beatcore.overview(h)
+    let years = years_of(h)
+    let written = write_slots(dst, h.counts)
+    LoadView { message: "", days: written, first: h.first, path: path, years: move years }
+}
+
+priv fn open_view(input: str) -> OpenView {
+    let name = login(input)
+    if name.is_empty() { return OpenView { url: "", name: "", message: "Enter a valid GitHub username." } }
+    OpenView { url: "https://github-contributions-api.jogruber.de/v4/$name", name: name, message: "" }
+}
+
+priv fn detail(s: beatcore.Selection, first: u64) -> str {
+    if s.active == 0 { return "No contributions in this period" }
+    let busiest = beatcore.pretty(first + s.best)
+    let days = if s.active == 1 { "1 active day" } else { "${grouped(s.active)} active days" }
+    "$days · busiest $busiest with ${grouped(s.best_count)}"
+}
+
+priv fn counts_of(h: beatcore.History, from: u64, to: u64) -> SelectView {
+    let s = beatcore.select(h, from, to)
+    let bars = Vec.with_capacity<BarView>(s.bars.len())
+    for i in 0u64..s.bars.len() {
+        let bar = s.bars[i]
+        let span = if bar.from == bar.to { beatcore.pretty(h.first + bar.from) } else {
+            "${beatcore.pretty(h.first + bar.from)} to ${beatcore.pretty(h.first + bar.to)}"
+        }
+        let amount = if bar.total == 1 { "1 contribution" } else { "${grouped(bar.total)} contributions" }
+        bars.push(BarView { from: bar.from, to: bar.to, height: bar.height, color: bar.color,
+                            label: "$span · $amount" })
+    }
+    let headline = if s.total == 1 { "1 contribution" } else { "${grouped(s.total)} contributions" }
+    let start = if h.counts.len() == 0 { "" } else { beatcore.iso(h.first + s.from) }
+    let end = if h.counts.len() == 0 { "" } else { beatcore.iso(h.first + s.to) }
+    SelectView { from: s.from, to: s.to, start: start, end: end, headline: headline,
+                 detail: detail(s, h.first), grain: s.grain.clone(), bars: move bars }
+}
+
+priv fn search(input: str, start: u64, end: u64, page: u64) -> SearchView {
+    let name = login(input)
+    if name.is_empty() { return SearchView { url: "" } }
+    let at = if page == 0 { 1u64 } else { page }
+    let low = beatcore.iso(start)
+    let high = beatcore.iso(end)
+    SearchView { url: "https://api.github.com/search/commits?q=author:$name+author-date:$low..$high&sort=author-date&order=desc&per_page=30&page=$at" }
+}
+
+priv fn commit_problem(message: str) -> CommitsView {
+    CommitsView { message: message.clone(), total: 0, headline: "", items: Vec.new<CommitView>() }
+}
+
+priv fn commits_view(body: str, code: u32, wait: u32) -> CommitsView {
+    if code == 403 || code == 429 {
+        return commit_problem("GitHub's search limit is reached. Try again in $wait seconds.")
+    }
+    if code == 422 { return commit_problem("Commit search is unavailable for this account.") }
+    if code != 200 { return commit_problem("Could not load commits. Try again.") }
+    let page = beatcore.commits(body) ?? return commit_problem("Could not load commits. Try again.")
+    let headline = if page.total == 0 { "No public commits in this period" } else if page.total == 1 {
+        "1 public commit"
+    } else {
+        "${grouped(page.total)} public commits"
+    }
+    let items = Vec.with_capacity<CommitView>(page.items.len())
+    for item in page.items {
+        items.push(CommitView { sha: item.sha.clone(), title: item.title.clone(), repo: item.repo.clone(),
+                                url: item.url.clone(), day: item.day.clone(), time: item.time.clone() })
+    }
+    CommitsView { message: "", total: page.total, headline: headline, items: move items }
+}
+
+@export("timeline_open") pub fn timeline_open(input: u32, size: u32, view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let raw = std.text.from_utf8(read_bytes(input, size, 256)) ?? ""
+        copy_to(view, std.json.encode(open_view(raw)))
+    }
+}
+
+@export("timeline_load") pub fn timeline_load(body: u32, length: u32, code: u32, today: u32,
+                                              days: u32, view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let feed = std.text.from_utf8(read_bytes(body, length, 524288)) ?? ""
+        let now = std.text.from_utf8(read_bytes(today, 10, 10)) ?? ""
+        copy_to(view, std.json.encode(load(feed, code, now, days)))
+    }
+}
+
+@export("timeline_select") pub fn timeline_select(days: u32, n: u32, first: u32, from: u32, to: u32,
+                                                 view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let counts = day_slots(days, n)
+        let h = beatcore.History { first: first.to_u64(), counts: move counts }
+        copy_to(view, std.json.encode(counts_of(h, from.to_u64(), to.to_u64())))
+    }
+}
+
+@export("timeline_search") pub fn timeline_search(input: u32, size: u32, start: u32, end: u32,
+                                                 page: u32, view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let raw = std.text.from_utf8(read_bytes(input, size, 256)) ?? ""
+        copy_to(view, std.json.encode(search(raw, start.to_u64(), end.to_u64(), page.to_u64())))
+    }
+}
+
+@export("timeline_commits") pub fn timeline_commits(body: u32, length: u32, code: u32, wait: u32,
+                                                   view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let raw = read_bytes(body, length, 4194304)
+        copy_to(view, std.json.encode(commits_view(std.text.from_utf8(raw) ?? "", code, wait)))
+    }
+}

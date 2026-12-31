@@ -289,7 +289,12 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
 
 ### timeline-abi
 
-- [ ] **Goal:** the browser can open, select and list commits through five exports.
+- [x] **Goal:** the browser can open, select and list commits through five exports.
+- **Evidence:** `blood check` printed `ok: check`, `blood lint` printed `ok: 0 lint findings`,
+  and `blood test --release` printed `executed=34 passed=34 failed=0`. `pnpm test` exited 0 and ended
+  with `PASS timeline 3,604 days, 5 windows, 30 commits, errors, speed and memory`. A separate probe
+  measured a 0.202 ms median over 2,000 full-range selects, a 13.4 ms worst call and 0 bytes of
+  buffer growth.
 - **Launch value:** `card=timeline-abi`
 - **Read:** `app/abi.blood`, `app/state.blood`, `app/text.blood`, `web/bridge.js`, `scripts/verify.mjs`.
 - **Steps:** Keep each export a thin wrapper around a private function that returns a `@derive(std.Json)` view.
