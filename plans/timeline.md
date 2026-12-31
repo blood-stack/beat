@@ -235,7 +235,10 @@ opencode run -m 'opendesign/deepseek-v4.1-flash-eco' "Read prompts/timeline-card
 
 ### poster-page
 
-- [ ] **Goal:** the poster generator works unchanged at `poster.html`.
+- [x] **Goal:** the poster generator works unchanged at `poster.html`.
+- **Evidence:** the changed `scripts/chrome.cjs` failed with `404 !== 200` before
+  `poster.html` existed, then printed `PASS MP4` and two `identical bytes` lines
+  at 390 and 1280 px with exit 0. `?u=octocat` filled the field without a submit.
 - **Launch value:** `card=poster-page`
 - **Steps:** Copy `web/index.html` to `web/poster.html`; leave `index.html` alone. Set its canonical and
   `og:url` to `https://bloodstack.dev/beat/poster.html`. Add a `Timeline` link to `./` in the header.
@@ -405,6 +408,7 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
   - [x] `range-core`: b108f69. The orchestrator's rerun of the done-check exited 0 with 6 of 6 tests.
   - [x] `commits-core`: 0c34fb6. The orchestrator's rerun of the done-check exited 0 with 4 of 4 tests.
     Accepted: titles are cut at 120 bytes, and the date formatter repeats checks from `core/calendar.blood`.
+  - [x] `poster-page`: the done-check exited 0 with `PASS MP4` and two `identical bytes` lines.
 - [ ] Get approval, then run wave 5.
 
 Starting state: clean `main` at 607dcd1. The loader was written during planning, so its tests have no recorded RED run.

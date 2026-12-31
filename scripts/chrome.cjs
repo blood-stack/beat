@@ -9,7 +9,9 @@ async function check(browser) {
   await page.context().grantPermissions(['clipboard-read','clipboard-write'])
   const writes = []
   page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()) })
-  await page.goto(process.argv[2])
+  const url = new URL('poster.html', process.argv[2])
+  const response = await page.goto(url.href)
+  assert.equal(response.status(),200)
   assert.equal(await page.locator('#highlight').count(),1)
   assert.equal(await page.locator('a[download="beat-kevin-mok-1080p60.mp4"]').count(),1)
   await page.waitForFunction(() => document.querySelector('#highlight').duration === 14)
@@ -69,6 +71,11 @@ async function check(browser) {
     }
     console.log('PASS', width, await poster.getAttribute('alt'), bytes.length, 'identical bytes')
   }
+  url.searchParams.set('u','octocat')
+  await page.goto(url.href)
+  assert.equal(await input.inputValue(),'octocat')
+  assert.equal(await link.getAttribute('href'),'./example.png')
+  assert.equal(await page.locator('[role=status]').textContent(),'')
   assert.deepEqual(writes,[])
   assert.deepEqual(errors,[])
 }
