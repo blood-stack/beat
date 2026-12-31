@@ -50,7 +50,7 @@ pnpm test
 
 With Python 3 and Pillow installed, this checks and lints Blood, runs sibling tests, builds WASM, and independently decodes both a two-pixel fixture and the real poster. See [browser checks](docs/smoke-tests.md) for the phone, download and cancellation checks; `node scripts/chrome.cjs URL` drives them with Chrome when `playwright-core` is on `NODE_PATH`.
 
-To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 19 assets against production.
+To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 20 assets against production.
 
 ## Font and sample assets
 

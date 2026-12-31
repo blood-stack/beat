@@ -5,7 +5,7 @@ import {parseArgs} from 'node:util'
 
 const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolean'}}})
 const files = ['index.html','style.css','host.js','bridge.js','beat.svg','beat.wasm',
-  'highlight.mp4','beat-film.md','example.mp4','frames.js','encode.js','fluid.wasm','LICENSE-blood','mp4-muxer.mjs','LICENSE-mp4-muxer',
+  'thumbnail.jpg','highlight.mp4','beat-film.md','example.mp4','frames.js','encode.js','fluid.wasm','LICENSE-blood','mp4-muxer.mjs','LICENSE-mp4-muxer',
   'example.png','hack.png','hack-bold.woff2','LICENSE-Hack.md']
 const path = 'plans/prototype/beat'
 const root = 'https://bloodstack.dev/beat'

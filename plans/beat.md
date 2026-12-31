@@ -253,3 +253,5 @@ editable timeline, its movie and font. Delivery is local and silent.
 - [x] Local Chrome passed clipboard and byte-identical PNG downloads for two handles. Check production parity after deployment. The public feed must remain reachable. Revert the paired source and site commits to roll back.
 
 - [x] Replace the compressed highlight beside the prompt with the original 14-second MP4. Verify the live bytes with publish --verify. Revert to restore the compressed example.
+
+- [x] Use the 13.6-second frame for the video poster and social preview. Verify 20 static assets. Revert to restore the PNG preview.
