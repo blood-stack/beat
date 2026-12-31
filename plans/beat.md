@@ -255,3 +255,5 @@ editable timeline, its movie and font. Delivery is local and silent.
 - [x] Replace the compressed highlight beside the prompt with the original 14-second MP4. Verify the live bytes with publish --verify. Revert to restore the compressed example.
 
 - [x] Use the 13.6-second frame for the video poster and social preview. Verify 20 static assets. Revert to restore the PNG preview.
+
+- [x] Start the film once when half visible. Respect reduced motion and keep pause controls. Revert the host change for manual playback.

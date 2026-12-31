@@ -13,6 +13,8 @@ async function check(browser) {
   assert.equal(await page.locator('#highlight').count(),1)
   assert.equal(await page.locator('a[download="beat-kevin-mok-1080p60.mp4"]').count(),1)
   await page.waitForFunction(() => document.querySelector('#highlight').duration === 14)
+  await page.locator("#highlight").scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => document.querySelector("#highlight").currentTime > 0, null, {timeout:10000})
   const input = page.getByLabel('GitHub username')
   const poster = page.locator('#poster')
   const link = page.locator('#download')
