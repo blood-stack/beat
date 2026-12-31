@@ -257,3 +257,5 @@ editable timeline, its movie and font. Delivery is local and silent.
 - [x] Use the 13.6-second frame for the video poster and social preview. Verify 20 static assets. Revert to restore the PNG preview.
 
 - [x] Start the film once when half visible. Respect reduced motion and keep pause controls. Revert the host change for manual playback.
+
+- [x] Preserve the original LFS film and show the separate 2× copy on both pages. Verify 420 frames at 1080p60 and retain both downloads. Revert to restore original playback.

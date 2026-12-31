@@ -2,7 +2,7 @@
 
 **Turn a year of public GitHub activity into a 1920 × 1080 poster and a four-second loop, rendered and encoded in your browser by Blood compiled to WebAssembly.**
 
-[Make your poster](https://bloodstack.dev/beat/) · [Watch the loop](https://bloodstack.dev/beat/example.mp4) · [14-second film](https://bloodstack.dev/beat/highlight.mp4) · [Browser checks](docs/smoke-tests.md) · [Plan](plans/beat.md)
+[Make your poster](https://bloodstack.dev/beat/) · [Watch the loop](https://bloodstack.dev/beat/example.mp4) · [7-second film](https://bloodstack.dev/beat/highlight-2x.mp4) · [14-second film](https://bloodstack.dev/beat/highlight.mp4) · [Browser checks](docs/smoke-tests.md) · [Plan](plans/beat.md)
 
 ![Beat poster showing Kevin-Mok's 5,662 contributions](web/example.png)
 
@@ -66,7 +66,7 @@ scripts/render-film
 
 The four shots show active days, December contributions, the busiest day and the complete poster, and the December bars use the real daily counts. To edit elsewhere, use `bloodshot project package .blood/beat.json -o beat-film` and include the Hack and Airlock notices from `web/` when sharing the source assets.
 
-For another account, generate its poster and choose **Copy prompt**, then paste the [personalized instructions](prompts/beat-film.md) into a local coding agent to adapt the sample timeline. The site serves a static film and never runs the agent. Publishing requires ffprobe to check all 840 frames.
+For another account, generate its poster and choose **Copy prompt**, then paste the [personalized instructions](prompts/beat-film.md) into a local coding agent to adapt the sample timeline. The site serves a static film and never runs the agent. Publishing requires ffprobe to check both films for 840 and 420 frames.
 
 ## Data and privacy
 
@@ -87,4 +87,4 @@ Video export needs a secure context and a browser with WebCodecs H.264 encoding,
 
 The original highlight uses Git LFS. Run `git lfs pull` before publishing.
 
-The 14-second highlight plays once when half visible unless reduced motion is enabled.
+The 7-second 2× highlight plays once when half visible unless reduced motion is enabled.
