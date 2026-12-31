@@ -429,6 +429,7 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
   - [x] `poster-page`: ba2d90a. The orchestrator's rerun of the done-check exited 0 with `PASS MP4` and two `identical bytes` lines.
   - [x] `timeline-page`: 6b23b03. The orchestrator's rerun printed `PASS 21 ids`. Chrome showed no overflow and
     no control under 44 px at 390, 768, 1280 and 1440 px.
+  - [x] `timeline-abi`: 96ca9af. The orchestrator's rerun of `pnpm test` exited 0 with the expected final line.
 - [ ] Get approval, then run wave 5.
 
 Starting state: clean `main` at 607dcd1. The loader was written during planning, so its tests have no recorded RED run.
