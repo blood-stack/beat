@@ -9,6 +9,7 @@ try {
   })
   renameSync(temp,'web/beat.wasm')
   copyFileSync("prompts/beat-film.md", "web/beat-film.md")
+  copyFileSync("assets/timeline.json", "web/timeline.json")
 } finally {
   rmSync(temp,{force:true})
 }

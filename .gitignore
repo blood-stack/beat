@@ -4,3 +4,4 @@ web/beat.wasm
 .vercel/
 .playwright-cli/
 web/beat-film.md
+web/timeline.json

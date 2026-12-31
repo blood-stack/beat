@@ -26,7 +26,7 @@ header a { padding-block: 15px }
 .controls button, #more { min-height: 44px; padding: 0 16px; border-radius: 7px; background: #1a191a;
   border: 1px solid #423d3e; color: #f4f2ee; font-size: 14px }
 .controls button:hover, #more:hover { border-color: #8f8986 }
-.controls select { cursor: pointer }
+.controls select { cursor: pointer; font-family: inherit }
 @media(min-width: 581px) { #month { margin-inline-start: auto } }
 
 /* Context strip: all history, 88 px high, two native sliders over one window. */
@@ -42,8 +42,9 @@ header a { padding-block: 15px }
 #strip input::-moz-range-track { background: none; border: 0 }
 
 /* The strip keeps the overview, the window and both thumbs inside itself; the
-   window casts the dim so unselected history sits at 35% opacity. */
-#strip { overflow: hidden }
+   window casts the dim so unselected history sits at 35% opacity. The clip
+   reaches 14 px past each side so the end thumbs keep their full 28 px width. */
+#strip { clip-path: inset(0 -14px) }
 #strip #overview { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
 #strip #overview path { fill: #ff4056 }
 /* Defaults match the sliders' static values: the last 365 days of the bundled
@@ -55,9 +56,10 @@ header a { padding-block: 15px }
 #strip #to { z-index: 2 }
 #strip #from { z-index: 1 }
 
-/* Year ticks under the strip. */
-#years { display: flex; justify-content: space-between; margin: 6px 14px 0; font-size: 12px;
+/* Year ticks under the strip sit on the first day of each year. */
+#years { position: relative; height: 18px; margin: 6px 14px 0; font-size: 12px;
   color: #aaa6a3; letter-spacing: .04em }
+#years span { position: absolute; top: 0; white-space: nowrap }
 
 /* Public commits: one group per day, then one row per commit. */
 #commits-title { margin: 32px 0 8px }

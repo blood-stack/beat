@@ -311,7 +311,18 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
 
 ### timeline-host
 
-- [ ] **Goal:** the slider, zoom, dates, history and commits work with mouse, touch and keyboard.
+- [x] **Goal:** the slider, zoom, dates, history and commits work with mouse, touch and keyboard.
+- **Evidence:** `node scripts/timeline.cjs URL/` exited 0 and ended with `PASS timeline at 390 and 1280`
+  after `PASS 390` and `PASS 1280`. It proved the first view (5,691 and 53 bars), 30 commit rows, Home on
+  `#from` (9,733 and 119 bars), the December 2026 hash (2,779 and 31 bars), the 2026-12-28 bar click
+  (344 and one bar), Back (2,779), a `#window` drag that kept its 364 days and its pixel width, coincident
+  thumbs that separated when grabbed 10 px past `#strip` with `#from` on top (z 3), a 403 that showed the
+  limit message and 0 rows, a commit titled `<img src=x onerror=alert(1)>` that stayed text, a 404 that
+  kept the headline, no page errors and no overflow at 390 and 1280. Recorded RED: the same command failed
+  with `page.waitForFunction: Timeout 30000ms exceeded` before `web/timeline.js` existed. `pnpm test`
+  exited 0 with `executed=34 passed=34 failed=0`, and `node scripts/chrome.cjs URL/` printed `PASS MP4`
+  and two `identical bytes` lines. A separate probe measured no overflow and no control under 44 px at
+  390, 768, 1280 and 1440 for the sample, all-years and December 2026 windows.
 - **Launch value:** `card=timeline-host`
 - **Read:** `web/index.html`, `web/timeline.css`, `web/bridge.js`, `scripts/chrome.cjs`.
 - **Steps:**
