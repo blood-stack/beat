@@ -252,7 +252,14 @@ opencode run -m 'opendesign/deepseek-v4.1-flash-eco' "Read prompts/timeline-card
 
 ### timeline-page
 
-- [ ] **Goal:** static markup and styles match Design at all four widths.
+- [x] **Goal:** static markup and styles match Design at all four widths.
+- **Evidence:** the done-check printed `MISSING
+  status,headline,detail,readout,chart,start,end,month,last,year,strip,overview,window,from,to,years,commits-title,commits,commits-status,more,poster-link`
+  and exited 1 before the edit, then printed `PASS 21 ids` and exited 0, with all 21 ids unique.
+  A throwaway Chrome pass at 390, 768, 1280 and 1440 measured no horizontal page scroll, a 220 px
+  chart on phones and 320 px above, an 88 px strip, a 26 px readout, and every control at least 44 px
+  high and inside the viewport. `pnpm test` exited 0 with `passed=29 failed=0`, and the rebuild left
+  `web/beat.wasm` unchanged.
 - **Launch value:** `card=timeline-page`
 - **Read:** `web/style.css`, `web/index.html`.
 - **Steps:** Replace `web/index.html`. Load `style.css`, then `timeline.css`, then module `timeline.js`.
