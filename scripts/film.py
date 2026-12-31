@@ -1,0 +1,91 @@
+"""Author the 14-second Bloodshot timeline from Beat's dated sample."""
+import json
+from pathlib import Path
+from fontTools.ttLib import TTFont
+
+days = json.loads(Path('assets/kevin-mok.json').read_text())['contributions']
+month = [day['count'] for day in days if day['date'].startswith('2026-12')]
+active = sum(day['count'] > 0 for day in days)
+assert len(month) == 31 and sum(day['count'] for day in days) == 5662
+assert max(days, key=lambda day: day['count'])['date'] == '2026-12-28'
+root = Path('.blood')
+root.mkdir(exist_ok=True)
+font = TTFont('web/hack-bold.woff2')
+font.flavor = None
+font.save(root / 'Hack-Bold.ttf')
+media = {'poster': '../web/example.mp4'}
+clips = []
+red, ink, white = '#FF304B', '#0A080A', '#FFF5EE'
+
+
+def keys(*values):
+    return [dict(at=at, value=value, ease='smooth') for at, value in values]
+
+
+def layer(name, src, track, start, end, rect=None, **motion):
+    clip = dict(id=name, src=src, track=track, at=start, duration=end-start,
+                transform=motion, audio=False)
+    clip["in"] = 0
+    if rect:
+        clip['rect'] = rect
+    clips.append(clip)
+
+
+def block(name, track, start, end, rect, color, **motion):
+    media[name] = dict(type='solid', color=color)
+    layer(name, name, track, start, end, rect, **motion)
+
+
+def title(name, text, start, end, y, size, color, track=5, **motion):
+    media[name] = dict(type='text', text=text, font='Hack-Bold.ttf', size=size, color=color)
+    if size > 100:
+        media[name]["animator"] = dict(ty=28, opacity=0, selector=dict(shape="smooth",start=0,end=0.5,offset=keys((0,0),(24,1))))
+    layer(name, name, track, start, end, [40, y-size, 1840, size*2],
+          ty=keys((0, 44), (22, 0)), opacity=keys((0, 0), (12, 1)), **motion)
+
+
+# Travel along the actual calendar strip behind the opening type.
+layer('scan', 'poster', 0, 0, 180, scale_x=5, scale_y=5,
+      tx=keys((0, -2940), (179, -3190)), ty=-1245)
+block('shade', 1, 0, 180, [0, 0, 1920, 1080], '#141118CB')
+
+title('login', '@Kevin-Mok   /   GITHUB', 0, 180, 140, 44, white)
+title('days', str(active), 4, 180, 454, 420, white, 6)
+title('label', 'ACTIVE DAYS', 15, 180, 792, 82, red, 7)
+
+# Each column is a December day. Zero counts have no bar.
+block('scarlet', 0, 180, 390, [0, 0, 1920, 1080], red)
+title('month', 'DECEMBER 2026', 180, 390, 120, 54, ink)
+title('sum', f'{sum(month):,}', 185, 390, 354, 314, white, 6)
+title('unit', 'CONTRIBUTIONS', 196, 390, 576, 54, ink, 7)
+block('axis', 1, 180, 390, [122, 954, 1676, 4], ink)
+for i, count in enumerate(month):
+    if count:
+        height = max(4, round(154*count/max(month))*2)
+        block(f'dec{i+1}', 10+i, 196+3*i, 390, [132+54*i, 954-height, 36, height],
+              white if count == max(month) else ink,
+              anchor_y=954, scale_y=keys((0, 0.01), (28, 1)))
+
+# Lift sparks behind the brightest day.
+block('night', 0, 390, 600, [0, 0, 1920, 1080], ink)
+media['embers'] = dict(type='particles', seed=31, burst=155, rate=65,
+    life_ms=2300, life_random=0.32, shape='box', origin=[0.5, 0.96],
+    extent=[940, 320], angle=-82, spread=38, speed=280, speed_random=0.7,
+    gravity=[-12, -30], drag=0.2, color=red, mid_color='#FF553A',
+    end_color='#A00426', size=[2, 5, 1], fade=[0, 0.88, 0], fade_at=0.25,
+    streak_ms=19, blend='add')
+layer('sparks', 'embers', 1, 390, 600)
+title('date', 'DEC 28   /   2026', 390, 600, 156, 56, white)
+title('record', str(max(month)), 395, 600, 502, 446, red, 6)
+title('peak', 'CONTRIBUTIONS IN ONE DAY', 410, 600, 870, 60, white, 7)
+for i, count in enumerate(month[21:30]):
+    side = 36 if count == max(month) else 20
+    block(f'light{i}', 10+i, 402+4*i, 600, [704+i*64-side//2, 756-side//2, side, side],
+          white if count == max(month) else red, opacity=keys((0, 0), (12, 1)))
+zoom = keys((0, 1.045), (90, 1))
+layer('reveal', 'poster', 0, 600, 840, scale_x=zoom, scale_y=zoom,
+      ty=keys((0, 14), (90, 0)))
+project = dict(version=1, rate='60', size=[1920, 1080], media=media, clips=clips,
+               markers=dict(active=0, december=180, peak=390, reveal=600))
+assert max(c['at']+c['duration'] for c in clips) == 840
+(root/'beat.json').write_text(json.dumps(project, indent=2))

@@ -35,3 +35,18 @@ Run `node scripts/publish.mjs` to test and copy the release into the sibling Blo
 ## Animation sources
 
 [Blood](app/motion.blood) shades the surface and composites frames. The [browser bridge](web/frames.js) advances Bloodstack’s [MIT Airlock module](web/LICENSE-blood). The [worker](web/encode.js) feeds frames to WebCodecs and packages H.264 with [mp4-muxer 5.2.2](web/LICENSE-mp4-muxer), copied from the npm release. Rebuild the sample after the PNG with `node scripts/movie.mjs` and FFmpeg with libx264. The browser check uses ffprobe.
+
+## Make the 14-second Bloodshot example
+
+Use Bloodshot CLI 0.1.2, Python 3, fontTools and Brotli. Generate the editable
+timeline from the bundled sample, validate the typography and render the
+silent 1080p60 cut from the repository root.
+
+```sh
+scripts/render-film
+```
+
+The four shots show active days, December contributions, the busiest day
+and the complete poster. The December bars use the real daily counts.
+To edit elsewhere, use `bloodshot project package .blood/beat.json -o beat-film`
+and include the Hack and Airlock notices from web/ when sharing the source assets.

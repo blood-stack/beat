@@ -218,3 +218,30 @@ The npm archive matched its published SHA-512. The local Chrome check saved
 a 240-frame four-second H.264 clip and verified both PNGs. FFmpeg decoded
 240 distinct downscaled frames. Mean luma change at the seam was 0.20/255.
 The Tailscale sample matched the source. The site release uses 17 files.
+
+## Bloodshot short film
+
+Create a 14-second, 840-frame cut from the real saved calendar and existing
+loop. Keep reference clips private. Use the signed Linux Bloodshot CLI
+0.1.2 for editing and rendering. Python generates an editable timeline
+from the fixture and converts the existing font. No app or site changes.
+
+- [x] Validate totals and project bounds and inspect frames before rendering.
+- [x] Render, decode and verify the cut. Keep output outside version control.
+
+A longer final shot was interrupted at frame 170 of 240 even after splitting.
+Run the final render independently of the terminal's command lifetime and verify
+its completion receipt before joining. No partial file is a delivery artifact.
+
+The first joined render had four flash violations. Per-shot QA located
+three in the calendar scan and one during the final zoom. Slow the scan
+from 2,500 to 250 pixels, darken it, and ease the reveal from 1.045×
+over 90 frames. The initial shot now passes with zero flash warnings.
+The portable revision includes the revised motion.
+
+Bloodshot 0.1.2 preflight passed for 52 clips. The four renders joined
+without re-encoding. ffprobe counted 840 H.264 frames at 60/1, 1920 × 1080
+and 14.000 seconds. Picture QA passed with no flash violations or warnings.
+A four-frame contact sheet confirmed the intended numbers. The final MP4
+copy matched byte-for-byte and project verify-package passed for the
+editable timeline, its movie and font. Delivery is local and silent.

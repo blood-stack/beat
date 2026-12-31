@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shot=${BLOODSHOT:-bloodshot}
+python3 scripts/film.py
+"$shot" project validate .blood/beat.json --preflight
+parts=()
+for range in 0:180 180:390 390:600 600:840; do
+    start=${range%:*}
+    part=".blood/cut$start.mp4"
+    "$shot" project render .blood/beat.json --from "$start" --to "${range#*:}" \
+        --no-audio --progress --replace -o "$part"
+    parts+=("$part")
+done
+"$shot" movie join "${parts[@]}" --out .blood/beat-highlight.mp4 --replace
+"$shot" qa --video .blood/beat-highlight.mp4 --hold 5.4..6.5

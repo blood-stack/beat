@@ -19,3 +19,10 @@ two live submissions and exact preview/download equality.
   **Expected** Fluid moves behind the poster, every active cell glows, and peak cells pulse. ffprobe reports 240 frames over four seconds at 1920 × 1080.
 - **Action** Start a second render before the first finishes.
   **Expected** The old video disappears immediately and only the new handle becomes downloadable.
+
+## Bloodshot example
+
+- **Action** Render the example from the README. Inspect frames 90, 335, 510 and 724.
+  **Expected** The numbers read 266, 2,750, 344 and 5,662. No cropped digits or competing labels.
+- **Action** Probe the MP4 with ffprobe and run `bloodshot qa --video .blood/beat-highlight.mp4`.
+  **Expected** All 840 frames decode at 1920 × 1080, 60 fps. Check the three cuts and the final poster hold.
