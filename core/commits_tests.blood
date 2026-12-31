@@ -1,0 +1,56 @@
+namespace beatcore
+
+test "a multiline message keeps its first line" {
+    let input = r#"{"total_count":1,"items":[{"sha":"bf74a0f3b69f0a4de4b97f3e44cc0e76b85b719b","html_url":"https://github.com/blood-stack/bloodstack/commit/bf74a0f3b69f0a4de4b97f3e44cc0e76b85b719b","commit":{"message":"feat: publish the Beat film\n\nA longer body.","author":{"date":"2026-12-31T13:10:38.000-05:00"}},"repository":{"full_name":"blood-stack/bloodstack"}}]}"#
+    let found = commits(input)?
+    assert found.total == 1
+    assert found.items.len() == 1
+    let row = found.items[0]
+    assert row.sha == "bf74a0f"
+    assert row.title == "feat: publish the Beat film"
+    assert row.repo == "blood-stack/bloodstack"
+    assert row.url == "https://github.com/blood-stack/bloodstack/commit/bf74a0f3b69f0a4de4b97f3e44cc0e76b85b719b"
+    assert row.day == "DEC 31, 2026"
+    assert row.time == "13:10"
+}
+
+test "a long title is cut on a character boundary" {
+    let long = "a"
+    for i in 0u64..118 { long.push("a") }
+    long.push("é")
+    long.push(" and the rest of a very long commit message")
+    assert long.len() > 121
+    let input = "{\"total_count\":1,\"items\":[{\"sha\":\"abcdef0123456789\",\"html_url\":\"https://github.com/example/repo/commit/abcdef0123456789\",\"commit\":{\"message\":\"$long\",\"author\":{\"date\":\"2024-01-02T03:04:05Z\"}},\"repository\":{\"full_name\":\"example/repo\"}}]}"
+    let found = commits(input)?
+    let row = found.items[0]
+    let want = "a"
+    for i in 0u64..118 { want.push("a") }
+    assert row.title == want
+    assert row.title.len() == 119
+    assert row.sha == "abcdef0"
+    assert row.day == "JAN 2, 2024"
+    assert row.time == "03:04"
+}
+
+test "foreign links are skipped" {
+    let input = r#"{"total_count":2,"items":[{"sha":"1111111","html_url":"https://gitlab.com/example/repo/commit/1111111","commit":{"message":"mirror elsewhere","author":{"date":"2026-01-05T09:08:07Z"}},"repository":{"full_name":"example/repo"}},{"sha":"2222222","html_url":"https://github.com/blood-stack/beat/commit/2222222","commit":{"message":"feat: keep this one","author":{"date":"2026-01-06T10:11:12Z"}},"repository":{"full_name":"blood-stack/beat"}}]}"#
+    let found = commits(input)?
+    assert found.total == 2
+    assert found.items.len() == 1
+    assert found.items[0].sha == "2222222"
+    assert found.items[0].repo == "blood-stack/beat"
+    assert found.items[0].title == "feat: keep this one"
+}
+
+test "malformed and oversized responses are rejected" {
+    assert (try commits("{\"items\":[]}")).is_err()
+    assert (try commits("not json")).is_err()
+    assert (try commits(r#"{"total_count":1,"items":[{"sha":"abcdefg","html_url":"https://github.com/x/y/commit/abcdefg","commit":{"message":"x","author":{"date":"whenever"}},"repository":{"full_name":"x/y"}}]}"#)).is_err()
+    let unit = "x"
+    for i in 0u64..1023 { unit.push("x") }
+    let bytes = std.bytes.Bytes.new()
+    for i in 0u64..4097 { bytes.push_str(unit) }
+    let oversized = bytes.to_str()?
+    assert oversized.len() == 4195328
+    assert (try commits(oversized)).is_err()
+}

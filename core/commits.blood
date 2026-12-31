@@ -1,0 +1,82 @@
+namespace beatcore
+
+// The fields Beat reads from one page of GitHub's commit search.
+@derive(std.Json)
+priv struct Author { date: str }
+
+@derive(std.Json)
+priv struct Detail { message: str, author: Author }
+
+@derive(std.Json)
+priv struct Repository { full_name: str }
+
+@derive(std.Json)
+priv struct Item { sha: str, html_url: str, commit: Detail, repository: Repository }
+
+@derive(std.Json)
+priv struct Search { total_count: u64, items: Vec<Item> }
+
+pub struct Commit {
+    pub sha: str, pub title: str, pub repo: str, pub url: str, pub day: str, pub time: str
+}
+
+pub struct Commits { pub total: u64, pub items: Vec<Commit> }
+
+priv struct Stamp { day: str, time: str }
+
+// The first line of the message, cut to at most 120 bytes on a character boundary.
+priv fn title(message: str) -> str {
+    let lines = message.lines()
+    let first = if lines.len() > 0 { lines[0] } else { "" }
+    if first.len() <= 120 { return first.clone() }
+    first[0..first.floor_char_boundary(120)].clone()
+}
+
+priv fn digits(s: str, from: u64, to: u64) fails { InvalidCalendar } {
+    for i in from..to {
+        let b = s.byte(i)
+        if b < 48 || b > 57 { fail InvalidCalendar {} }
+    }
+}
+
+// "2026-12-31T13:10:38.000-05:00" becomes "DEC 31, 2026" and "13:10".
+priv fn stamp(raw: str) -> Stamp fails { InvalidCalendar } {
+    if raw.len() < 16 { fail InvalidCalendar {} }
+    if raw.byte(4) != 45 || raw.byte(7) != 45 || raw.byte(13) != 58 { fail InvalidCalendar {} }
+    let sep = raw.byte(10)
+    if sep != 84 && sep != 116 && sep != 32 { fail InvalidCalendar {} }
+    digits(raw, 0, 4)?
+    digits(raw, 5, 7)?
+    digits(raw, 8, 10)?
+    digits(raw, 11, 13)?
+    digits(raw, 14, 16)?
+    let year = std.num.parse_u64(raw[0..4]) ?? fail InvalidCalendar {}
+    let month = std.num.parse_u64(raw[5..7]) ?? fail InvalidCalendar {}
+    let day = std.num.parse_u64(raw[8..10]) ?? fail InvalidCalendar {}
+    if year == 0 || month < 1 || month > 12 || day == 0 { fail InvalidCalendar {} }
+    let lengths = [31u64,28,31,30,31,30,31,31,30,31,30,31]
+    if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { lengths[1] = 29 }
+    if day > lengths[month-1] { fail InvalidCalendar {} }
+    let names = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    Stamp { day: "${names[month-1]} $day, $year", time: raw[11..16].clone() }
+}
+
+pub fn commits(input: str) -> Commits fails { InvalidCalendar } {
+    if input.is_empty() || input.len() > 4194304 { fail InvalidCalendar {} }
+    let search = std.json.decode<Search>(input) ?? fail InvalidCalendar {}
+    let items = Vec.with_capacity<Commit>(search.items.len())
+    for item in search.items {
+        if !item.html_url.starts_with("https://github.com/") { continue }
+        let when = stamp(item.commit.author.date)?
+        let sha = if item.sha.len() <= 7 { item.sha.clone() } else { item.sha[0..7].clone() }
+        items.push(Commit {
+            sha: move sha,
+            title: title(item.commit.message),
+            repo: item.repository.full_name.clone(),
+            url: item.html_url.clone(),
+            day: move when.day,
+            time: move when.time,
+        })
+    }
+    Commits { total: search.total_count, items: move items }
+}

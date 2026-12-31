@@ -224,7 +224,8 @@ opencode run -m 'opendesign/deepseek-v4.1-flash-eco' "Read prompts/timeline-card
 
 ### commits-core
 
-- [ ] **Goal:** a GitHub search response becomes safe, short rows.
+- [x] **Goal:** a GitHub search response becomes safe, short rows.
+- **Evidence:** `blood check && blood lint && blood test --release core/commits_tests.blood` printed `passed=4 failed=0`, and the full `blood test --release` printed `passed=29 failed=0`. An inline copy of the first item in `assets/commits.json` decodes to `bf74a0f`, `DEC 31, 2026`, `13:10`; a 4,195,328-byte body is rejected.
 - **Launch value:** `card=commits-core`
 - **Read:** `core/calendar.blood`, `assets/commits.json` (first item only).
 - **RED:** tests named `a multiline message keeps its first line`, `a long title is cut on a character boundary`,
