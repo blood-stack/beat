@@ -1,5 +1,7 @@
 # Beat timeline
 
+Workers: read `prompts/timeline-card.md` first and follow it, with `{{card}}` set to your card name.
+
 ## Purpose
 
 Make https://bloodstack.dev/beat/ an interactive timeline of any GitHub
