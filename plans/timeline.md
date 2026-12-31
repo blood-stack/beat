@@ -187,7 +187,7 @@ The busiest day is 2026-12-28 with 344, except 2018-12-03 with 68 in 2018 and th
 | 1 | `poster-page` | `web/poster.html`, `web/host.js`, `scripts/chrome.cjs` | none |
 | 1 | `timeline-page` | `web/index.html`, `web/timeline.css` | none |
 | 2 | `timeline-abi` | `app/timeline.blood`, `app/timeline_tests.blood`, `scripts/timeline.mjs`, `package.json` | `range-core`, `commits-core` |
-| 3 | `timeline-host` | `web/timeline.js`, `scripts/timeline.cjs`, `scripts/build.mjs`, `.gitignore` | `timeline-abi`, `timeline-page`, `poster-page` |
+| 3 | `timeline-host` | `web/timeline.js`, `web/timeline.css`, `scripts/timeline.cjs`, `scripts/build.mjs`, `.gitignore` | `timeline-abi`, `timeline-page`, `poster-page` |
 | 4 | `release-files` | `scripts/publish.mjs`, `README.md`, `docs/smoke-tests.md`, `web/timeline.png` | `timeline-host` |
 | 5 | `site-entry` | Bloodstack files, see card | `release-files`, Kevin's approval |
 
@@ -328,13 +328,19 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
   9. Fetch commits 600 ms after the last change with a 15 s timeout. Compute `wait` from `X-RateLimit-Reset`,
      minimum 1. Group rows by day. `#more` is hidden when all results or 1,000 results are shown.
      Commit links open a new tab with `rel="noopener"`.
-  10. A failed username keeps the previous timeline and shows the message. `#poster-link` carries `?u=NAME`.
+  10. Use the classes already styled in `timeline.css`: `#chart .bar`, `#commits .day`, `#commits .commit`
+     with `time`, `.title` and `.repo`.
+  11. Fix three things in `timeline.css`. Replace `overflow: hidden` on `#strip` with
+     `clip-path: inset(0 -14px)`, because it cuts the end thumbs from 28 px to 14 px. Give `.controls select`
+     the page font. Position each `#years` label at `from / (n - 1)` instead of spacing labels evenly, and
+     hide labels that would overlap at 390 px.
+  12. A failed username keeps the previous timeline and shows the message. `#poster-link` carries `?u=NAME`.
 - **RED:** `scripts/timeline.cjs` fails waiting for `5,691 contributions`.
 - **Browser check:** `scripts/timeline.cjs URL [--shot]` uses installed Chrome and `page.route` to answer both APIs
   from `assets/`, so it needs no network. Assert, at 390 and 1280 px: the first view; no page overflow; Home on
   `#from` gives `9,733 contributions`; the December 2026 hash gives `2,779 contributions` and 31 bars; clicking the
   2026-12-28 bar gives `344 contributions`; Back restores 2,779; dragging `#window` keeps its length; coincident
-  thumbs at the right edge separate; 30 commit rows; a 403 shows the limit message; a 404 username keeps the old
+  thumbs at the right edge separate; a thumb at the right edge can be grabbed 10 px outside `#strip`; 30 commit rows; a 403 shows the limit message; a 404 username keeps the old
   headline; a commit titled `<img src=x onerror=alert(1)>` stays text; no page errors. `--shot` writes
   `web/timeline.png` at 1200 × 630.
 - **Done-check:** with `pnpm dev` running at URL,
@@ -346,9 +352,9 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
 
 - [ ] **Goal:** the release list and docs describe the shipped page.
 - **Launch value:** `card=release-files`
-- **Steps:** Generate `web/timeline.png` with `--shot`. Add `poster.html`, `timeline.css`, `timeline.js`,
+- **Steps:** Generate `web/timeline.png` with `--shot`. `poster.html` is already listed. Add `timeline.css`, `timeline.js`,
   `timeline.json` and `timeline.png` to `files` in `publish.mjs`. In the README, lead with the timeline, move the
-  poster below it, change the asset count from 20 to 25, and state that opening the page contacts GitHub's commit
+  poster below it, change the asset count from 20 to 26, and state that opening the page contacts GitHub's commit
   search and that entering a name also contacts the contribution API. Explain why contributions and commits differ.
   Add the browser-check behaviors to `docs/smoke-tests.md` as Action and Expected pairs.
 - **RED:** the done-check fails on `poster.html`.
@@ -372,7 +378,7 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
   The orchestrator commits, rebases and pushes, then waits for Vercel.
 - **RED:** extend `beat.test.mjs` to require `poster.html` and `timeline.js`; it fails before the copy.
 - **Done-check:** `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs` exits 0.
-  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 25 release files`, and
+  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 26 release files`, and
   `~/coding/blood/blink/target/blink https://bloodstack.dev/beat/ --all --audit` shows the new image.
 - **Commit:** `feat: open Beat on its GitHub timeline`
 
@@ -405,7 +411,7 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
 
 - `pnpm test` and both Chrome checks pass on the integrated branch.
 - Kevin opens the printed phone address over Tailscale, drags both handles, zooms into a bar and uses Back.
-- Production matches the 25 release files.
+- Production matches the 26 release files.
 
 ## Progress
 
@@ -416,6 +422,8 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
   - [x] `commits-core`: 0c34fb6. The orchestrator's rerun of the done-check exited 0 with 4 of 4 tests.
     Accepted: titles are cut at 120 bytes, and the date formatter repeats checks from `core/calendar.blood`.
   - [x] `poster-page`: ba2d90a. The orchestrator's rerun of the done-check exited 0 with `PASS MP4` and two `identical bytes` lines.
+  - [x] `timeline-page`: 6b23b03. The orchestrator's rerun printed `PASS 21 ids`. Chrome showed no overflow and
+    no control under 44 px at 390, 768, 1280 and 1440 px.
 - [ ] Get approval, then run wave 5.
 
 Starting state: clean `main` at 607dcd1. The loader was written during planning, so its tests have no recorded RED run.
