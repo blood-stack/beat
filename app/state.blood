@@ -1,5 +1,8 @@
 namespace beat
 
+// The host owns the submitted range, the feed and the PNG. This file turns a
+// username plus two ISO dates into a request and, on the response, one poster.
+
 @derive(std.Json)
 priv struct View {
     url: str = ""
@@ -24,24 +27,42 @@ priv fn login(input: str) -> str {
     move name
 }
 
-priv fn begin(input: str) -> View {
+priv fn dates(start: str, end: str) -> bool {
+    let low = (try beatcore.ordinal(start)).unwrap_or(0)
+    let high = (try beatcore.ordinal(end)).unwrap_or(0)
+    low > 0 && high > 0 && low <= high
+}
+
+priv fn empty(message: str) -> View {
+    View { message: message.clone() }
+}
+
+priv fn begin(input: str, start: str, end: str) -> View {
     let name = login(input)
-    if name.is_empty() { return View { message: "Enter a valid GitHub username." } }
-    View { url: "https://github-contributions-api.jogruber.de/v4/$name?y=last",
-           message: "Loading @$name…", busy: true }
+    if name.is_empty() { return empty("Enter a valid GitHub username.") }
+    if !dates(start, end) { return empty("Enter a start and end date, with the start first.") }
+    View { url: "https://github-contributions-api.jogruber.de/v4/$name",
+           message: "Loading @$name from ${beatcore.pretty(beatcore.ordinal(start) ?? 0)}…", busy: true }
 }
 
 priv fn problem(message: str) -> ResultView {
     ResultView { view: View { message: message.clone() }, png: [] }
 }
 
-priv fn finish(input: str, status: u32, body: str, font: [u8]) -> ResultView {
+priv fn finish(input: str, status: u32, body: str, start: str, end: str, font: [u8]) -> ResultView {
     let name = login(input)
     if name.is_empty() { return problem("Enter a valid GitHub username.") }
+    if !dates(start, end) { return problem("Enter a start and end date, with the start first.") }
     if status == 404 { return problem("GitHub account not found. Check the spelling.") }
     if status == 429 { return problem("Too many requests. Try again in a minute.") }
     if status != 200 { return problem("Could not load contributions. Try again.") }
-    let data = beatcore.parse(body) ?? return problem("Invalid contribution data. Try again later.")
+    let low = beatcore.ordinal(start) ?? return problem("Could not read the start date.")
+    let high = beatcore.ordinal(end) ?? return problem("Could not read the end date.")
+    let history = beatcore.history_all(body, end) ?? return problem("Invalid contribution data. Try again later.")
+    let data = (try beatcore.spread(history, low, high)).unwrap_or(beatcore.Calendar {
+        counts: Vec.new<u64>(), offset: 0, first: 0, total: 0, peak: 0, range: ""
+    })
+    if data.counts.len() == 0 || data.total == 0 { return problem("No public contributions between those dates.") }
     let atlas = image.png_decode(font,image.Caps { max_pixels: 3040*544 },.Libpng) ?? return problem("Could not read Hack Bold. Reload the page.")
     if atlas.w != 3040 || atlas.h != 544 { return problem("Unexpected font size. Reload the page.") }
     let png = encode(poster(data,name,atlas))

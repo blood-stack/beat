@@ -1,0 +1,176 @@
+// Browser check for the contribution activity page. Both GitHub APIs are
+// answered from assets/ with page.route, so this needs Chrome and a local
+// server, never the live network.
+// Usage: node scripts/activity.cjs URL/ [--shot]
+const {chromium} = require('playwright-core')
+const assert = require('node:assert/strict')
+const {readFileSync, mkdirSync} = require('node:fs')
+
+const argument = process.argv[2]
+if (!argument || argument.startsWith('--')) {
+  console.error('usage: node scripts/activity.cjs URL/ [--shot]')
+  process.exit(2)
+}
+const root = new URL(argument.endsWith('/') ? argument : argument + '/').href
+const shot = process.argv.includes('--shot')
+
+const contributions = readFileSync('assets/timeline.json', 'utf8')
+const fixture = JSON.parse(readFileSync('assets/commits.json', 'utf8'))
+fixture.total_count = fixture.items.length
+const hostile = '<img src=x onerror=alert(1)>'
+const hostileCommits = JSON.parse(JSON.stringify(fixture))
+hostileCommits.items[0].repository.full_name = hostile
+const commits = JSON.stringify(fixture)
+const hostileBody = JSON.stringify(hostileCommits)
+let commitMode = 'ok'
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'content-type': 'application/json; charset=utf-8',
+}
+
+async function intercept(page) {
+  commitMode = 'ok'
+  await page.route(() => true, route => {
+    const url = route.request().url()
+    if (url.startsWith('https://github-contributions-api.jogruber.de/v4/')) {
+      if (url.includes('no-such-user-xyz')) {
+        return route.fulfill({status: 404, headers: cors, body: '{"error":"Not Found"}'})
+      }
+      return route.fulfill({status: 200, headers: cors, body: contributions})
+    }
+    if (url.startsWith('https://api.github.com/search/commits')) {
+      assert.match(url, /per_page=100/, 'activity asks for wide pages')
+      if (commitMode === 'limit') {
+        return route.fulfill({status: 403, headers: {...cors,
+          'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 7)}, body: '{"message":"rate limit"}'})
+      }
+      if (commitMode === 'hostile') {
+        return route.fulfill({status: 200, headers: cors, body: hostileBody})
+      }
+      return route.fulfill({status: 200, headers: cors, body: commits})
+    }
+    return route.continue()
+  })
+}
+
+const text = async (page, id) => (await page.locator(id).textContent()).trim()
+const wait = (page, id, value, timeout = 30000) => page.waitForFunction(
+  ([selector, wanted]) => document.querySelector(selector)?.textContent.trim() === wanted,
+  [id, value], {timeout})
+
+async function visit(page, hash) {
+  await page.evaluate(value => { location.hash = value }, hash)
+  await page.reload()
+  await page.waitForFunction(() => document.querySelector('#range-label')?.textContent.length > 0,
+    null, {timeout: 30000})
+}
+
+async function check(browser, width) {
+  const context = await browser.newContext({viewport: {width, height: 900}})
+  const page = await context.newPage()
+  const errors = []
+  const dialogs = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.dismiss() })
+  await intercept(page)
+
+  // The bundled Kevin-Mok snapshot opens on the latest year and 30 days.
+  await page.goto(root)
+  await wait(page, '#summary',
+    '5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+  assert.equal(await page.locator('#grid .cell').count(), 365)
+  assert.equal(await page.locator('#months button').count(), 12)
+  assert.equal(await page.locator('#year option').count(), 10)
+  assert.equal(await page.locator('#start').inputValue(), '2026-12-02')
+  assert.equal(await page.locator('#end').inputValue(), '2026-12-31')
+  await wait(page, '#range-summary', '30 public commits in 4 repositories')
+  assert.equal(await page.locator('#activity .repo').count(), 6)
+  assert.match(await text(page, '#range-label'), /DEC 2, 2026 to DEC 31, 2026/)
+
+  // A heatmap day selects that day and pushes one history entry.
+  await page.locator('#grid .cell[data-iso="2026-12-28"]').click()
+  assert.equal(await page.locator('#start').inputValue(), '2026-12-28')
+  assert.equal(await page.locator('#end').inputValue(), '2026-12-28')
+  assert.equal(await page.locator('#grid .cell.selected').count(), 1)
+  await page.waitForFunction(() => location.hash.includes('/2026-12-28/2026-12-28'))
+
+  // An arrow key walks the calendar by one day.
+  await page.locator('#grid .cell[data-iso="2026-12-28"]').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  assert.equal(await page.locator('#start').inputValue(), '2026-12-29')
+
+  // A month label selects that month.
+  await page.locator('#months button[data-from="3239"]').click()
+  await wait(page, '#range-label', 'Public commits · JAN 1, 2026 to JAN 31, 2026')
+
+  // Changing the year repaints the calendar and selects that year's last days.
+  await page.locator('#year').selectOption('2018')
+  await wait(page, '#summary',
+    '1,056 contributions in 2018 · 155 active days · busiest DEC 3, 2018 with 68')
+  assert.equal(await page.locator('#start').inputValue(), '2018-12-02')
+  assert.equal(await page.locator('#end').inputValue(), '2018-12-31')
+
+  // Whole year covers the displayed calendar.
+  await page.locator('#year1').click()
+  assert.equal(await page.locator('#start').inputValue(), '2018-01-01')
+  assert.equal(await page.locator('#end').inputValue(), '2018-12-31')
+
+  // A rate-limited search states the wait instead of retrying.
+  commitMode = 'limit'
+  await page.locator('#day30').click()
+  await page.waitForFunction(() => document.querySelector('#activity-status')
+    .textContent.includes("GitHub's search limit is reached."), null, {timeout: 20000})
+  assert.equal(await page.locator('#activity .repo').count(), 0)
+
+  // Untrusted repository text stays text.
+  commitMode = 'hostile'
+  await page.locator('#day90').click()
+  await page.waitForFunction(title => [...document.querySelectorAll('#activity .repo .name')]
+    .some(name => name.textContent === title), hostile, {timeout: 20000})
+  assert.equal(await page.locator('#activity img').count(), 0)
+
+  // A missing account keeps the activity that is already shown.
+  const kept = await text(page, '#summary')
+  await page.locator('form input').fill('no-such-user-xyz')
+  await page.locator('form button').click()
+  await page.waitForFunction(() => document.querySelector('#status').textContent
+    .includes('GitHub account not found.'), null, {timeout: 20000})
+  assert.equal(await text(page, '#summary'), kept)
+
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    `page overflows at ${width} px`)
+  assert.deepEqual(errors, [])
+  assert.deepEqual(dialogs, [])
+  await context.close()
+  console.log('PASS', width, kept)
+}
+
+async function capture(browser) {
+  const context = await browser.newContext({viewport: {width: 1200, height: 630}})
+  const page = await context.newPage()
+  await intercept(page)
+  await page.goto(root)
+  await wait(page, '#summary',
+    '5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+  await page.waitForFunction(() => document.querySelectorAll('#activity .repo').length > 0,
+    null, {timeout: 30000})
+  mkdirSync('web', {recursive: true})
+  await page.screenshot({path: 'web/activity.png'})
+  await context.close()
+  console.log('PASS shot web/activity.png at 1200 by 630')
+}
+
+chromium.launch({channel: 'chrome'}).then(async browser => {
+  try {
+    for (const width of [390, 1280]) await check(browser, width)
+    if (shot) await capture(browser)
+    console.log('PASS activity at 390 and 1280')
+  } catch (error) {
+    console.error(error)
+    process.exitCode = 1
+  } finally {
+    await browser.close()
+  }
+})

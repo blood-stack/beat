@@ -26,6 +26,18 @@ priv struct SelectView {
 priv struct SearchView { url: str }
 
 @derive(std.Json)
+priv struct CellView { count: u32, color: u32, iso: str, label: str }
+
+@derive(std.Json)
+priv struct MonthView { label: str, column: u32, from: u32, to: u32 }
+
+@derive(std.Json)
+priv struct CalendarView {
+    message: str, year: u64, offset: u64, total: u64, active: u64, peak: u64, best: str
+    cells: Vec<CellView>, months: Vec<MonthView>
+}
+
+@derive(std.Json)
 priv struct CommitView { sha: str, title: str, repo: str, url: str, day: str, time: str }
 
 @derive(std.Json)
@@ -111,13 +123,69 @@ priv fn counts_of(h: beatcore.History, from: u64, to: u64) -> SelectView {
                  detail: detail(s, h.first), grain: s.grain.clone(), bars: move bars }
 }
 
-priv fn search(input: str, start: u64, end: u64, page: u64) -> SearchView {
+priv fn search(input: str, start: u64, end: u64, page: u64, size: u64) -> SearchView {
     let name = login(input)
     if name.is_empty() { return SearchView { url: "" } }
     let at = if page == 0 { 1u64 } else { page }
+    let per = if size == 0 { 30u64 } else { std.num.min(100u64,size) }
     let low = beatcore.iso(start)
     let high = beatcore.iso(end)
-    SearchView { url: "https://api.github.com/search/commits?q=author:$name+author-date:$low..$high&sort=author-date&order=desc&per_page=30&page=$at" }
+    SearchView { url: "https://api.github.com/search/commits?q=author:$name+author-date:$low..$high&sort=author-date&order=desc&per_page=$per&page=$at" }
+}
+
+// One calendar year of the loaded history: coloured cells for the GitHub-style
+// heatmap and a month label for the first week of each month.
+priv fn calendar(h: beatcore.History, from: u64, to: u64) -> CalendarView {
+    let n = h.counts.len()
+    let empty = CalendarView { message: "No public contributions yet.", year: 0, offset: 0,
+                               total: 0, active: 0, peak: 0, best: "", cells: Vec.new<CellView>(),
+                               months: Vec.new<MonthView>() }
+    if n == 0 { return empty }
+    let last = n - 1
+    let low = std.num.min(from, last)
+    let high = std.num.min(to, last)
+    if low > high { return empty }
+    let first_day = h.first + low
+    let offset = first_day % 7
+    let peak = 0u64
+    let total = 0u64
+    let active = 0u64
+    for i in low..=high {
+        let count = h.counts[i].to_u64()
+        peak = std.num.max(peak, count)
+        total += count
+        if count > 0 { active += 1 }
+    }
+    let cells = Vec.with_capacity<CellView>(high - low + 1)
+    let months = Vec.with_capacity<MonthView>(13)
+    let month = 0u64
+    let best = low
+    let best_count = 0u64
+    let names = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    for i in low..=high {
+        let day = h.first + i
+        let d = beatcore.date(day)
+        let count = h.counts[i]
+        let amount = if count == 1 { "1 contribution" } else { "${grouped(count.to_u64())} contributions" }
+        if count.to_u64() > best_count {
+            best_count = count.to_u64()
+            best = i
+        }
+        cells.push(CellView { count: count, color: beatcore.color(count.to_u64(), peak),
+                              iso: beatcore.iso(day), label: "${beatcore.pretty(day)} · $amount" })
+        if d.month != month {
+            month = d.month
+            if i > low {
+                months[months.len()-1].to = (i-low-1).to_u32()
+            }
+            months.push(MonthView { label: names[d.month-1].clone(),
+                                    column: ((offset + (i-low))/7).to_u32(),
+                                    from: (i-low).to_u32(), to: (high-low).to_u32() })
+        }
+    }
+    CalendarView { message: "", year: beatcore.date(first_day).year, offset: offset,
+                   total: total, active: active, peak: peak, best: beatcore.pretty(h.first + best),
+                   cells: move cells, months: move months }
 }
 
 priv fn commit_problem(message: str) -> CommitsView {
@@ -170,10 +238,20 @@ priv fn commits_view(body: str, code: u32, wait: u32) -> CommitsView {
 }
 
 @export("timeline_search") pub fn timeline_search(input: u32, size: u32, start: u32, end: u32,
-                                                 page: u32, view: u32) -> u32 {
+                                                 page: u32, per_page: u32, view: u32) -> u32 {
     provide { std.Unsafe } {
         let raw = std.text.from_utf8(read_bytes(input, size, 256)) ?? ""
-        copy_to(view, std.json.encode(search(raw, start.to_u64(), end.to_u64(), page.to_u64())))
+        copy_to(view, std.json.encode(search(raw, start.to_u64(), end.to_u64(),
+                                             page.to_u64(), per_page.to_u64())))
+    }
+}
+
+@export("timeline_calendar") pub fn timeline_calendar(days: u32, n: u32, first: u32, from: u32,
+                                                     to: u32, view: u32) -> u32 {
+    provide { std.Unsafe } {
+        let counts = day_slots(days, n)
+        let h = beatcore.History { first: first.to_u64(), counts: move counts }
+        copy_to(view, std.json.encode(calendar(h, from.to_u64(), to.to_u64())))
     }
 }
 

@@ -36,12 +36,18 @@ priv fn bloom(mut pixels: Vec<u8>) {
 priv fn poster(data: beatcore.Calendar, handle: str, atlas: image.Image) -> image.Image {
     let pixels = background()
     let value = grouped(data.total)
-    let advance = std.num.min(250u64,1700/value.len())
-    let size = advance*272/250
-    text(mut pixels,atlas,value,960-width(value.len(),advance)/2,80+(272-size)*2/3,advance,size,true)
+    // A short range keeps the 74 px cells, so the number and caption shrink to
+    // leave the calendar its top rows.
+    let compact = data.counts.len() > 0 && data.counts.len() <= 140
+    let room = if compact { 900u64 } else { 1700u64 }
+    let advance = std.num.min(if compact { 170u64 } else { 250u64 }, room/(if value.len() == 0 { 1u64 } else { value.len() }))
+    let size = if compact { advance*130/170 } else { advance*272/250 }
+    let top = if compact { 60u64 } else { 80+(272-size)*2/3 }
+    text(mut pixels,atlas,value,960-width(value.len(),advance)/2,top,advance,size,true)
     bloom(mut pixels)
-    text(mut pixels,atlas,"CONTRIBUTIONS",960-width(13,44)/2,560,44,30,false)
-    heatmap(mut pixels,data)
+    let caption = if compact { 315u64 } else { 560u64 }
+    text(mut pixels,atlas,"CONTRIBUTIONS",960-width(13,44)/2,caption,44,30,false)
+    heatmap(mut pixels,data,atlas)
     text(mut pixels,atlas,"@$handle",83,948,22,24,false)
     text(mut pixels,atlas,data.range,1839-width(data.range.len(),22),948,22,24,false)
     image.Image { w: 1920, h: 1080, pixels: move pixels }

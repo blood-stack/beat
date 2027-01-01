@@ -1,23 +1,45 @@
 namespace beat
 
-test "request accepts a trimmed GitHub login, including the 39 character limit" {
-    let view = begin("  @Kevin-Mok ")
-    assert view.url == "https://github-contributions-api.jogruber.de/v4/Kevin-Mok?y=last"
+test "the request carries the account and the full feed, and rejects bad dates" {
+    let view = begin("  @Kevin-Mok ", "2026-01-01", "2026-12-31")
+    assert view.url == "https://github-contributions-api.jogruber.de/v4/Kevin-Mok"
     assert view.busy
-    assert begin("abcdefghijklmnopqrstuvwxyz1234567890123").busy
+    assert view.message.contains("@Kevin-Mok")
+    assert begin("abcdefghijklmnopqrstuvwxyz1234567890123", "2026-01-01", "2026-12-31").busy
     for bad in ["","a/b","ab?c","-a","a-","a--b","@","猫","abcdefghijklmnopqrstuvwxyz12345678901234"] {
-        assert !begin(bad).busy
-        assert begin(bad).url.is_empty()
+        assert !begin(bad, "2026-01-01", "2026-12-31").busy
+        assert begin(bad, "2026-01-01", "2026-12-31").url.is_empty()
+    }
+    for pair in 0u64..3 {
+        let view = if pair == 0 { begin("Kevin-Mok", "", "2026-12-31") } else if pair == 1 {
+            begin("Kevin-Mok", "2026-12-32", "2026-12-31")
+        } else {
+            begin("Kevin-Mok", "2026-12-31", "2026-01-01")
+        }
+        assert !view.busy
+        assert view.url.is_empty()
+        assert !view.message.is_empty()
     }
 }
 
 test "missing accounts, throttling and malformed feeds never enable download" {
     for code in [0u32,404,429,500,200] {
-        let result = finish("Kevin-Mok",code,"bad",[])
+        let result = finish("Kevin-Mok",code,"bad","2026-01-01","2026-12-31",[])
         assert !result.view.busy
         assert !result.view.message.is_empty()
         assert result.png.is_empty()
         assert result.view.file.is_empty()
     }
-    assert finish("a",404,"",[]).view.message.contains("found")
+    assert finish("a",404,"","2026-01-01","2026-12-31",[]).view.message.contains("found")
+    assert !finish("Kevin-Mok",200,"","2026-01-01","2026-12-31",[]).view.message.is_empty()
+}
+
+test "a range with no public days says so" {
+    let result = finish("Kevin-Mok",200,r#"{"contributions":[{"date":"2026-01-01","count":0}]}"#,
+        "2026-01-01","2026-01-01",[])
+    assert result.png.is_empty()
+    assert result.view.message == "No public contributions between those dates."
+    let outside = finish("Kevin-Mok",200,r#"{"contributions":[{"date":"2026-01-01","count":2}]}"#,
+        "2025-01-01","2025-12-31",[])
+    assert outside.view.message == "No public contributions between those dates."
 }

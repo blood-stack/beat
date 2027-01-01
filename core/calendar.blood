@@ -11,6 +11,7 @@ priv struct Feed { contributions: Vec<Day> }
 pub struct Calendar {
     pub counts: Vec<u64>
     pub offset: u64
+    pub first: u64
     pub total: u64
     pub peak: u64
     pub range: str
@@ -21,7 +22,7 @@ priv fn number(s: str) -> u64 fails { InvalidCalendar } {
 }
 
 // Gregorian day 1 was Monday. Sunday is row zero.
-priv fn ordinal(date: str) -> u64 fails { InvalidCalendar } {
+pub fn ordinal(date: str) -> u64 fails { InvalidCalendar } {
     if date.len() != 10 { fail InvalidCalendar {} }
     for i in 0u64..10 {
         let b = date.byte(i)
@@ -65,5 +66,5 @@ pub fn parse(input: str) -> Calendar fails { InvalidCalendar } {
     }
     let first = label(feed.contributions[0].date)?
     let last = label(feed.contributions[size-1].date)?
-    Calendar { counts: move counts, offset: start % 7, total, peak, range: "$first - $last" }
+    Calendar { counts: move counts, offset: start % 7, first: start, total, peak, range: "$first - $last" }
 }

@@ -140,7 +140,7 @@ function openName(value) {
 function searchUrl(page) {
   if (!state.days) return ''
   return readView(wasm.timeline_search(namePtr, writeText(namePtr, state.name),
-    state.first + state.from, state.first + state.to, page, viewPtr)).url
+    state.first + state.from, state.first + state.to, page, 30, viewPtr)).url
 }
 
 async function fetchText(url) {

@@ -4,7 +4,8 @@ import {copyFileSync,mkdirSync,readFileSync} from 'node:fs'
 import {parseArgs} from 'node:util'
 
 const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolean'}}})
-const files = ['index.html','poster.html','style.css','host.js','bridge.js','beat.svg','beat.wasm',
+const files = ['index.html','timeline.html','poster.html','style.css','activity.css','activity.js',
+  'timeline.css','timeline.js','timeline.json','timeline.png','activity.png','host.js','bridge.js','beat.svg','beat.wasm',
   'thumbnail.jpg','highlight.mp4','highlight-2x.mp4','beat-film.md','example.mp4','frames.js','encode.js','fluid.wasm','LICENSE-blood','mp4-muxer.mjs','LICENSE-mp4-muxer',
   'example.png','hack.png','hack-bold.woff2','LICENSE-Hack.md']
 const path = 'plans/prototype/beat'

@@ -361,12 +361,14 @@ node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m='st
   `web/timeline.png` at 1200 × 630.
 - **Done-check:** with `pnpm dev` running at URL,
   `NODE_PATH=$(dirname "$(ls -d ~/coding/*/node_modules/playwright-core | head -1)") node scripts/timeline.cjs URL/` exits 0 and ends with
-  `PASS timeline at 390 and 1280`.
+  `PASS timeline at 390 and 1280`. On 2027-01-01 this printed `PASS 390 5,691
+  contributions`, `PASS 1280 5,691 contributions`, `PASS timeline at 390 and 1280`
+  against `timeline.html`.
 - **Commit:** `feat: explore GitHub history with a time slider`
 
 ### release-files
 
-- [ ] **Goal:** the release list and docs describe the shipped page.
+- [x] **Goal:** the release list and docs describe the shipped page.
 - **Launch value:** `card=release-files`
 - **Steps:** Generate `web/timeline.png` with `--shot`. `poster.html` is already listed. Add `timeline.css`, `timeline.js`,
   `timeline.json` and `timeline.png` to `files` in `publish.mjs`. In the README, lead with the timeline, move the
@@ -394,7 +396,7 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
   The orchestrator commits, rebases and pushes, then waits for Vercel.
 - **RED:** extend `beat.test.mjs` to require `poster.html` and `timeline.js`; it fails before the copy.
 - **Done-check:** `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs` exits 0.
-  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 26 release files`, and
+  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 30 release files`, and
   `~/coding/blood/blink/target/blink https://bloodstack.dev/beat/ --all --audit` shows the new image.
 - **Commit:** `feat: open Beat on its GitHub timeline`
 
@@ -427,7 +429,7 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
 
 - `pnpm test` and both Chrome checks pass on the integrated branch.
 - Kevin opens the printed phone address over Tailscale, drags both handles, zooms into a bar and uses Back.
-- Production matches the 26 release files.
+- Production matches the 30 release files.
 
 ## Progress
 

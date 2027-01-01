@@ -2,18 +2,40 @@
 
 Open the printed preview address in Chrome. Run these checks again on the deployed URL.
 
-- **Action** Open the page at 390, 768, 1280 and 1440 pixels wide.
-  **Expected** All controls fit. The initial example shows @Kevin-Mok and 5,662 contributions.
+## Contribution activity
+
+- **Action** Open `/beat/` at 390, 768, 1280 and 1440 pixels wide.
+  **Expected** The black-and-red calendar fits or scrolls inside its card, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
+- **Action** Click a calendar day, a month label and a different year.
+  **Expected** The date inputs and selected cells follow each click, the browser address carries `#NAME/START/END`, and the heading reads the new range.
+- **Action** Scroll to the feed.
+  **Expected** Each day says how many commits and repositories it contains. Repository rows show plain names, a count and a red bar. A wide range says it shows the first 1,000 commits when the API total is larger.
+- **Action** Force a rate limit by loading several ranges quickly.
+  **Expected** “GitHub's search limit is reached. Try again in N seconds.” replaces the rows and no request retries automatically.
+- **Action** Submit an invalid or missing login.
+  **Expected** The message names the problem and the previous activity stays visible.
+
+Run `NODE_PATH=… node scripts/activity.cjs URL` with Chrome and playwright-core; it answers both APIs from `assets/`, so it needs no network. It checks the calendar, day/month/year selection, arrow keys, rate limits, hostile repository text and page overflow at 390 and 1280. `--shot` writes `web/activity.png`.
+
+## Poster
+
+- **Action** Open `/beat/poster.html` at 390, 768, 1280 and 1440 pixels wide.
+  **Expected** All controls fit. The initial example shows @Kevin-Mok and 5,662 contributions over Dec 28, 2025 – Dec 31, 2026.
+- **Action** Choose 30 days, 90 days or a manual From/To range, then Generate.
+  **Expected** The preview dates and total change to that range. Dates under 140 days get larger cells and month/weekday labels; longer ranges stay the year grid.
 - **Action** Submit a public GitHub login and click Download PNG.
   **Expected** The new handle and dates appear. The downloaded PNG matches the preview at 1920 × 1080.
+- **Action** Enter a reversed range and Generate.
+  **Expected** “Start date must be on or before the end date.” appears and the previous poster stays downloadable.
 - **Action** Submit a second account, then an invalid login such as a/b.
   **Expected** The file name changes with the second poster. An error replaces the loading message and disables download for the invalid login.
 - **Action** Open the printed phone address through Tailscale on mobile data.
   **Expected** The same form loads and creates a downloadable image.
 
 Run `node scripts/chrome.cjs URL` with Chrome installed and playwright-core
-available via NODE_PATH to exercise the responsive layout, invalid input,
-two live submissions and exact preview/download equality.
+available via NODE_PATH to exercise the responsive layout, invalid input, the
+chosen range, the contribution API answered from the saved sample, and exact
+preview/download equality.
 
 - **Action** Generate a poster on HTTPS in Chrome. Wait for Download MP4, play, pause and save the loop.
   **Expected** Fluid moves behind the poster, every active cell glows, and peak cells pulse. ffprobe reports 240 frames over four seconds at 1920 × 1080.
@@ -28,6 +50,13 @@ two live submissions and exact preview/download equality.
   **Expected** All 840 frames decode at 1920 × 1080, 60 fps. Check the three cuts and the final poster hold.
 - **Action** Play the 7-second 2× example, check the 14-second original download and copy the prompt after generating two different posters.
   **Expected** Each copy includes the corresponding handle. If clipboard access is blocked, the text is selected for manual copying. Only GET requests are needed.
+
+## Timeline
+
+- **Action** Open `/beat/timeline.html`, drag both handles and click a bar.
+  **Expected** The focus chart and readout follow the window, Back zooms out and the commit feed follows the dates.
+
+Run `NODE_PATH=… node scripts/timeline.cjs URL` to check the slider at 390 and 1280 with both APIs answered from `assets/`. `--shot` writes `web/timeline.png`.
 
 ## Bloodstack commit highlight
 

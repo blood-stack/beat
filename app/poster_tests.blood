@@ -7,8 +7,8 @@ test "poster keeps long handles in bounds with separate date and calendar rows" 
     assert frame.w == 1920
     assert frame.h == 1080
     assert pixel(frame.pixels,0,1079) == 0x0a0a0a
-    assert pixel(frame.pixels,960,300) > 0xea0000
-    assert pixel(frame.pixels,96,690) == 0xff2438
+    assert pixel(frame.pixels,600,150) > 0xea0000
+    assert pixel(frame.pixels,960,431) == 0xff2438
     assert pixel(frame.pixels,96,972) == 0xf4f2ee
     assert pixel(frame.pixels,1820,972) == 0xf4f2ee
 }

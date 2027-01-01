@@ -20,6 +20,16 @@ pub fn date(day: u64) -> Date {
 
 // The feed lists years newest first. Later days and leading idle days are dropped.
 pub fn history(input: str, today: str) -> History fails { InvalidCalendar } {
+    entries(input,today,true)?
+}
+
+// The same feed with its leading idle days kept: a chosen range must not lose
+// the quiet days that begin it.
+pub fn history_all(input: str, today: str) -> History fails { InvalidCalendar } {
+    entries(input,today,false)?
+}
+
+priv fn entries(input: str, today: str, trim: bool) -> History fails { InvalidCalendar } {
     if input.len() > 524288 { fail InvalidCalendar {} }
     let feed = std.json.decode<Feed>(input) ?? fail InvalidCalendar {}
     let size = feed.contributions.len()
@@ -43,8 +53,36 @@ pub fn history(input: str, today: str) -> History fails { InvalidCalendar } {
     }
     let end = if last < first { 0u64 } else { std.num.min(size, last - first + 1) }
     let start = 0u64
-    while start < end && slots[start] == 0 { start += 1 }
+    while trim && start < end && slots[start] == 0 { start += 1 }
     let counts = Vec.with_capacity<u32>(end - start)
     for i in start..end { counts.push(slots[i]) }
     History { first: first + start, counts: move counts }
+}
+
+// A chosen inclusive range of the history, clamped to the days that exist.
+// The result fits the poster and keeps its own total, peak and date label.
+pub fn spread(h: History, start: u64, end: u64) -> Calendar fails { InvalidCalendar } {
+    let n = h.counts.len()
+    if n == 0 || start > end { fail InvalidCalendar {} }
+    let last = h.first + n - 1
+    let low = std.num.max(h.first, start)
+    let high = std.num.min(last, end)
+    if low > high { fail InvalidCalendar {} }
+    let counts = Vec.with_capacity<u64>(high - low + 1)
+    let total = 0u64
+    let peak = 0u64
+    for day in low..=high {
+        let count = h.counts[day - h.first].to_u64()
+        counts.push(count)
+        total += count
+        peak = std.num.max(peak, count)
+    }
+    Calendar {
+        counts: move counts
+        offset: low % 7
+        first: low
+        total: total
+        peak: peak
+        range: "${pretty(low)} - ${pretty(high)}"
+    }
 }

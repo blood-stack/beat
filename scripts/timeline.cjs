@@ -10,7 +10,7 @@ if (!argument || argument.startsWith('--')) {
   console.error('usage: node scripts/timeline.cjs URL/ [--shot]')
   process.exit(2)
 }
-const root = new URL(argument.endsWith('/') ? argument : argument + '/').href
+const root = new URL('timeline.html',argument.endsWith('/') ? argument : argument + '/').href
 const shot = process.argv.includes('--shot')
 
 const contributions = readFileSync('assets/timeline.json', 'utf8')

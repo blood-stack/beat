@@ -28,3 +28,51 @@ test "a feed without activity yields no days" {
     let h = history(r#"{"contributions":[{"date":"2026-01-01","count":0}]}"#,"2026-01-01")?
     assert h.counts.is_empty()
 }
+
+test "a chosen range slices its own days, peak and label" {
+    let counts = Vec.with_capacity<u32>(10)
+    for i in 0u64..10 { counts.push(i.to_u32()) }
+    let h = beatcore.History { first: 739981, counts: move counts }
+    let week = spread(h, 739981, 739987)?
+    assert week.counts.len() == 7
+    assert week.offset == 739981 % 7
+    assert week.total == 0+1+2+3+4+5+6
+    assert week.peak == 6
+    assert week.range == "DEC 31, 2026 - JAN 6, 2027"
+    assert week.counts[0] == 0
+    assert week.counts[6] == 6
+    let single = spread(h, 739990, 739990)?
+    assert single.counts.len() == 1
+    assert single.counts[0] == 9
+    assert single.total == 9
+}
+
+test "a range outside the history clamps to the days that exist" {
+    let counts = Vec.filled<u32>(3, 4)
+    let h = beatcore.History { first: 739979, counts: move counts }
+    let all = spread(h, 739900, 740100)?
+    assert all.counts.len() == 3
+    assert all.total == 12
+    assert all.peak == 4
+    assert (try spread(h, 740200, 740300)).is_err()
+}
+
+test "a reversed or malformed range is rejected" {
+    let counts = Vec.with_capacity<u32>(1)
+    counts.push(1)
+    let h = beatcore.History { first: 739981, counts: move counts }
+    assert (try spread(h, 739982, 739981)).is_err()
+    assert (try spread(beatcore.History { first: 1, counts: Vec.new<u32>() }, 1, 2)).is_err()
+}
+
+test "history_all keeps the quiet days that begin a chosen range" {
+    let feed = r#"{"contributions":[{"date":"2025-12-28","count":0},{"date":"2025-12-29","count":0},{"date":"2025-12-30","count":0},{"date":"2025-12-31","count":0},{"date":"2026-01-01","count":3}]}"#
+    let trimmed = history(feed,"2026-01-01")?
+    assert trimmed.first == ordinal("2026-01-01")?
+    assert trimmed.counts.len() == 1
+    let whole = history_all(feed,"2026-01-01")?
+    assert whole.first == ordinal("2025-12-28")?
+    assert whole.counts.len() == 5
+    assert whole.counts[0] == 0
+    assert whole.counts[4] == 3
+}

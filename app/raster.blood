@@ -18,36 +18,75 @@ priv fn put(mut pixels: Vec<u8>, x: u64, y: u64, color: u32) {
     pixels[i+2] = (color&255).to_u8()
 }
 
-priv fn heatmap(mut pixels: Vec<u8>, data: beatcore.Calendar) {
+priv fn month_name(month: u64) -> str {
+    let months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    months[month-1].clone()
+}
+
+// Square cells grow with the chosen range: a full year keeps 32 px, a month
+// reaches 74 px. Month labels sit above the grid and weekday labels beside it.
+priv fn heatmap(mut pixels: Vec<u8>, data: beatcore.Calendar, atlas: image.Image) {
+    let n = data.counts.len()
+    if n == 0 { return }
+    let cols = (data.offset+n+6)/7
+    let step = std.num.max(3u64,std.num.min(74u64,1720/cols))
+    let height = step*7
+    let top = 912-height
+    let want = 960-cols*step/2
+    let left = if step >= 16 { std.num.max(60u64,want) } else { std.num.max(24u64,want) }
+    if data.peak > 0 && data.first > 0 && step >= 16 {
+        let column = 0u64
+        let month = 0u64
+        for c in 0u64..cols {
+            let at = c*7
+            let index = if at >= data.offset { at-data.offset } else { 0 }
+            if index >= n { continue }
+            let d = beatcore.date(data.first+index)
+            if d.month != month || c == 0 {
+                if c == 0 || c >= column+3 {
+                    month = d.month
+                    column = c
+                    text(mut pixels,atlas,month_name(d.month),left+c*step,top-22,13,14,false)
+                }
+            }
+        }
+        for row in [1u64,3,5] {
+            let names = ["","MON","","WED","","FRI",""]
+            text(mut pixels,atlas,names[row],left-50,top+row*step+step/2-7,13,14,false)
+        }
+    }
+    let radius = std.num.max(3u64,step*13/33)
+    let halo = std.num.max(radius,step*32/33)
+    let hot = std.num.max(halo,step*48/33)
     // Draw all halos first so bright days never obscure their neighbors.
-    let step = std.num.min(33u64,1750/((data.offset+data.counts.len()+6)/7))
-    for halo in [true,false] {
-        for index in 0u64..data.counts.len() {
+    for glow in [true,false] {
+        for index in 0u64..n {
             let count = data.counts[index]
             let peak = count > 0 && count*4 >= data.peak*3
-            if halo && count == 0 { continue }
+            if glow && count == 0 { continue }
             let day = data.offset+index
-            let cx = 96+day/7*step
-            let cy = 690+day%7*33
+            let cx = left+day/7*step+step/2
+            let cy = top+day%7*step+step/2
             let color = beatcore.color(count,data.peak)
-            let radius = if !halo { 13u64 } else if peak { 48u64 } else { 32u64 }
-            for y in (cy-radius)..=(cy+radius) {
-                for x in (cx-radius)..=(cx+radius) {
+            let reach = if !glow { radius } else if peak { hot } else { halo }
+            for y in (cy-reach)..=(cy+reach) {
+                for x in (cx-reach)..=(cx+reach) {
                     let dx = std.num.max(x,cx)-std.num.min(x,cx)
                     let dy = std.num.max(y,cy)-std.num.min(y,cy)
-                    if halo {
+                    if glow {
                         let square = dx*dx+dy*dy
-                        let area = radius*radius
+                        let area = reach*reach
                         if square < area {
                             let power = if peak { 215u64 } else { (color>>16).to_u64()/3 }
                             let strength = ((area-square)*(area-square)*power/(area*area)).to_u32()
                             put(mut pixels,x,y,beatcore.mix(pixel(pixels,x,y),if peak { 0xff3648 } else { 0xff1025 },strength))
                         }
                     } else {
-                        let a = std.num.max(dx,10u64)-10
-                        let b = std.num.max(dy,10u64)-10
+                        let inset = radius-3
+                        let a = std.num.max(dx,inset)-inset
+                        let b = std.num.max(dy,inset)-inset
                         if a*a+b*b > 13 { continue }
-                        let edge = peak && (dx == 13 || dy == 13)
+                        let edge = peak && (dx == radius || dy == radius)
                         put(mut pixels,x,y,if edge { 0xffdddd } else { color })
                     }
                 }

@@ -2,24 +2,25 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beat · GitHub timeline</title>
-<meta name="description" content="Explore any GitHub user's public history as a timeline. Drag a window across every year, zoom into a bar and read the commits from that period.">
+<title>Beat · Contribution activity</title>
+<meta name="description" content="Read any GitHub user's contribution activity as a black-and-red calendar, then open a day, month or year as a commit feed grouped by repository.">
 <link rel="canonical" href="https://bloodstack.dev/beat/">
-<meta property="og:title" content="Beat · GitHub timeline">
-<meta property="og:description" content="Drag a window across years of GitHub contributions, zoom into a bar and read the commits from that period.">
-<meta property="og:image" content="https://bloodstack.dev/beat/timeline.png">
+<meta property="og:title" content="Beat · Contribution activity">
+<meta property="og:description" content="A black and red GitHub contribution calendar with a repository commit feed for the selected dates.">
+<meta property="og:image" content="https://bloodstack.dev/beat/activity.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://bloodstack.dev/beat/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./beat.svg">
 <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./timeline.css">
+<link rel="stylesheet" href="./activity.css">
 <main>
   <header>
     <h1><img src="./beat.svg" width="42" height="42" alt="">Beat</h1>
     <nav>
-      <a id="poster-link" href="./poster.html">Make a poster</a>
+      <a href="./timeline.html">Timeline</a>
+      <a href="./poster.html">Make a poster</a>
       <a href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Source ↗</a>
     </nav>
   </header>
@@ -28,30 +29,33 @@
     <button>Explore</button>
   </form>
   <div id="status" role="status" aria-live="polite"></div>
-  <h2 id="headline"></h2>
-  <p id="detail"></p>
-  <div id="readout"></div>
-  <div id="chart" role="group" aria-label="Contributions in the selected period"></div>
-  <div class="controls">
-    <input id="start" type="date" aria-label="Start date">
-    <input id="end" type="date" aria-label="End date">
-    <button type="button" id="month">30 days</button>
-    <button type="button" id="last">1 year</button>
-    <select id="year" aria-label="Year"><option value="all">All years</option></select>
-  </div>
-  <div id="strip">
-    <svg id="overview" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
-    <div id="window"></div>
-    <input id="from" type="range" min="0" max="3603" value="3239" aria-label="Start of period">
-    <input id="to" type="range" min="0" max="3603" value="3603" aria-label="End of period">
-  </div>
-  <div id="years"></div>
-  <h2 id="commits-title"></h2>
-  <div id="commits"></div>
-  <div id="commits-status" role="status" aria-live="polite"></div>
-  <button type="button" id="more" hidden>Show more</button>
-  <noscript>Enable JavaScript to load WebAssembly and explore GitHub history.</noscript>
+  <section aria-labelledby="activity-title">
+    <div class="topline">
+      <h2 id="activity-title">Contribution activity</h2>
+      <label class="year">Year<select id="year" aria-label="Calendar year"></select></label>
+    </div>
+    <p id="summary"></p>
+    <div id="calendar">
+      <div id="months"></div>
+      <div id="weekdays" aria-hidden="true"><span>MON</span><span>WED</span><span>FRI</span></div>
+      <div id="grid" role="group" aria-label="Contribution calendar"></div>
+    </div>
+    <div id="legend" aria-hidden="true"><span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>More</span></div>
+    <div class="controls">
+      <label>From<input id="start" type="date" aria-label="Start date"></label>
+      <label>To<input id="end" type="date" aria-label="End date"></label>
+      <button type="button" id="day30">30 days</button>
+      <button type="button" id="day90">90 days</button>
+      <button type="button" id="year1">Whole year</button>
+    </div>
+    <h2 id="range-label"></h2>
+    <p id="range-summary"></p>
+    <div id="activity"></div>
+    <div id="activity-status" role="status" aria-live="polite"></div>
+    <p id="note"></p>
+  </section>
+  <noscript>Enable JavaScript to load WebAssembly and read GitHub activity.</noscript>
   <footer><span>Contributions come from the GitHub Contributions API · public commits come from GitHub commit search</span></footer>
 </main>
-<script type="module" src="./timeline.js"></script>
+<script type="module" src="./activity.js"></script>
 </html>

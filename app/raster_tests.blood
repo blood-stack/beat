@@ -1,14 +1,21 @@
 namespace beat
 
-test "a peak lights its edge and casts a local halo" {
+// One month of rows, 74 px cells, bottom-aligned at y = 912. The atlas only
+// supplies label glyphs here, so a filled mask keeps the pixel checks simple.
+priv fn masks() -> image.Image {
+    image.Image { w: 3040, h: 544, pixels: Vec.filled<u8>(3040*544*4,255) }
+}
+
+test "a range zooms one week to large cells and lights the peak" {
     let pixels = background()
     let data = beatcore.parse(r#"{"contributions":[{"date":"2025-12-28","count":344},{"date":"2025-12-29","count":0}]}"#)?
-    heatmap(mut pixels,data)
-    assert pixel(pixels,96,690) == 0xff2438
-    assert pixel(pixels,96,677) != 0xff2438
-    assert pixel(pixels,96,674) > 0x0a0a0a
-    assert pixel(pixels,96,723) == 0x1b1718
-    assert pixel(pixels,96,756) == 0x0a0a0a
+    heatmap(mut pixels,data,masks())
+    assert pixel(pixels,960,431) == 0xff2438
+    assert pixel(pixels,960,391) != 0xff2438
+    assert pixel(pixels,960,391) > 0x0a0a0a
+    assert pixel(pixels,931,431) >= 0xffcccc
+    assert pixel(pixels,960,505) == 0x1b1718
+    assert pixel(pixels,960,600) == 0x0a0a0a
     assert pixel(pixels,0,0) == 0x0a0a0a
     assert pixels.len() == 1920*1080*4
 }
@@ -16,11 +23,12 @@ test "a peak lights its edge and casts a local halo" {
 test "low days glow while the peak has a brighter halo and hot rim" {
     let pixels = background()
     let data = beatcore.parse(r#"{"contributions":[{"date":"2025-12-28","count":1},{"date":"2025-12-29","count":0},{"date":"2025-12-30","count":344}]}"#)?
-    heatmap(mut pixels,data)
-    assert pixel(pixels,80,690) > 0x0a0a0a
-    assert pixel(pixels,80,756) > pixel(pixels,80,690)
-    assert pixel(pixels,83,756) >= 0xffcccc
-    assert pixel(pixels,96,723) == 0x1b1718
+    heatmap(mut pixels,data,masks())
+    assert pixel(pixels,960,391) > 0x0a0a0a
+    assert pixel(pixels,960,579) == 0xff2438
+    assert pixel(pixels,989,579) >= 0xffcccc
+    assert pixel(pixels,960,519) > pixel(pixels,960,371)
+    assert pixel(pixels,960,505) == 0x1b1718
 }
 
 test "motion closes seamlessly and light follows the bright days" {

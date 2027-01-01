@@ -109,9 +109,24 @@ assert.equal(empty.detail, 'No contributions in this period')
 assert.deepEqual(empty.bars, [])
 
 const search = json(view, wasm.timeline_search(name, write(name, 'Kevin-Mok', 256),
-  loaded.first + 3573, loaded.first + 3603, 1, view))
+  loaded.first + 3573, loaded.first + 3603, 1, 30, view))
 assert.equal(search.url, 'https://api.github.com/search/commits?q=author:Kevin-Mok'
   + '+author-date:2026-12-01..2026-12-31&sort=author-date&order=desc&per_page=30&page=1')
+const wide = json(view, wasm.timeline_search(name, write(name, 'Kevin-Mok', 256),
+  loaded.first + 3573, loaded.first + 3603, 2, 100, view))
+assert.equal(wide.url, 'https://api.github.com/search/commits?q=author:Kevin-Mok'
+  + '+author-date:2026-12-01..2026-12-31&sort=author-date&order=desc&per_page=100&page=2')
+
+const calendar = json(view, wasm.timeline_calendar(days, loaded.days, loaded.first, 3573, 3603, view))
+assert.equal(calendar.message, '')
+assert.equal(calendar.year, 2026)
+assert.equal(calendar.cells.length, 31)
+assert.equal(calendar.total, 2779)
+assert.equal(calendar.peak, 344)
+assert.equal(calendar.months.length, 1)
+assert.equal(calendar.months[0].label, 'DEC')
+assert.equal(calendar.cells[27].label, 'DEC 28, 2026 · 344 contributions')
+assert.equal(calendar.cells[27].color, 0xff2438)
 
 const commits = json(view, wasm.timeline_commits(body, write(body, readFileSync('assets/commits.json'), 4194304), 200, 0, view))
 assert.equal(commits.message, '')

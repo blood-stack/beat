@@ -24,20 +24,26 @@ priv fn read_bytes(src: u32, size: u32, limit: u32) -> Vec<u8> needs { std.Unsaf
     move bytes
 }
 
-// The host owns 2 KiB for the view and 8 MiB for the PNG.
-@export("submit") pub fn submit(input: u32, size: u32, view: u32) -> u32 {
+// The host owns 2 KiB for the view, 16 bytes per date and 8 MiB for the PNG.
+@export("submit") pub fn submit(input: u32, size: u32, start: u32, start_size: u32,
+                                end: u32, end_size: u32, view: u32) -> u32 {
     provide { std.Unsafe } {
         let name = std.text.from_utf8(read_bytes(input,size,256)) ?? ""
-        copy_to(view,std.json.encode(begin(name)))
+        let low = std.text.from_utf8(read_bytes(start,start_size,16)) ?? ""
+        let high = std.text.from_utf8(read_bytes(end,end_size,16)) ?? ""
+        copy_to(view,std.json.encode(begin(name,low,high)))
     }
 }
 
 @export("receive") pub fn receive(input: u32, size: u32, code: u32, body: u32, length: u32,
+                                  start: u32, start_size: u32, end: u32, end_size: u32,
                                   font: u32, font_size: u32, view: u32, output: u32) -> u32 {
     provide { std.Unsafe } {
         let name = std.text.from_utf8(read_bytes(input,size,256)) ?? ""
-        let feed = std.text.from_utf8(read_bytes(body,length,65536)) ?? ""
-        let result = finish(name,code,feed,read_bytes(font,font_size,262144))
+        let feed = std.text.from_utf8(read_bytes(body,length,524288)) ?? ""
+        let low = std.text.from_utf8(read_bytes(start,start_size,16)) ?? ""
+        let high = std.text.from_utf8(read_bytes(end,end_size,16)) ?? ""
+        let result = finish(name,code,feed,low,high,read_bytes(font,font_size,262144))
         let _ = copy_to(output,result.png)
         copy_to(view,std.json.encode(result.view))
     }

@@ -14,7 +14,7 @@ if (stack) {
     const date = new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10)
     return {date, count:date < start ? 0 : commits[i-(365-commits.length)]}
   })
-  const app = await connect(await WebAssembly.compile(load('beat.wasm')),author)
+  const app = await connect(await WebAssembly.compile(load('beat.wasm')),author,"2026-01-01","2026-12-31")
   const {view,bytes} = app.receive(200,Buffer.from(JSON.stringify({contributions})),load('hack.png'))
   assert.equal(view.alt,'@Kevin-Mok · 1,552 contributions · JAN 1, 2026 - DEC 31, 2026')
   poster = execFileSync('python3',['scripts/stack-poster.py'],{input:bytes})
