@@ -1,11 +1,14 @@
 {
   "name": "beat",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "blood check && blood lint && blood test --release && pnpm build && node scripts/verify.mjs && node scripts/timeline.mjs",
     "dev": "pnpm build && node scripts/serve.mjs static --dir web",
-    "start": "pnpm dev"
+    "start": "pnpm dev",
+    "social-preview": "node scripts/social-preview.mjs",
+    "check-preview": "node scripts/check-preview.mjs"
   }
 }

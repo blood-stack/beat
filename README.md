@@ -51,11 +51,19 @@ The wrapper builds the release and serves only `web/` on an available port. `pnp
 
 ```sh
 pnpm test
+node scripts/social-preview.mjs    # compose assets/social-preview.png at 1280 × 640
+node scripts/check-preview.mjs     # compare the live card bytes
 ```
 
-With Python 3 and Pillow installed, this checks and lints Blood, runs sibling tests, builds WASM, decodes both a two-pixel fixture and the real poster, and exercises every timeline and calendar export. See [browser checks](docs/smoke-tests.md) for the interactive, range, download and phone checks. With `playwright-core` on `NODE_PATH`, `node scripts/chrome.cjs URL` drives the poster, `node scripts/activity.cjs URL` the activity page and `node scripts/timeline.cjs URL` the slider.
+With Python 3 and Pillow installed, this checks and lints Blood, runs sibling tests, builds WASM, decodes both a two-pixel fixture and the real poster, and exercises every timeline and calendar export. See [browser checks](docs/smoke-tests.md) for the interactive, range, download and phone checks. With `playwright-core` on `NODE_PATH`, `node scripts/chrome.cjs URL` drives the poster, `node scripts/activity.cjs URL` the activity page and `node scripts/timeline.cjs URL` the slider. `social-preview.mjs` needs the same `playwright-core` plus a built `web/`, because it screenshots the real page rather than drawing a card.
 
-To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 31 assets against production.
+To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 31 assets against production. The activity timer rewrites `timeline.json` every 15 minutes, so that one file can differ between runs; every other asset must match.
+
+## Link preview
+
+![Beat card: header, handle field, year 2026 calendar and the real contribution summary over a caption band](assets/social-preview.png)
+
+`assets/social-preview.png` is the GitHub card, composed by `scripts/social-preview.mjs` from a screenshot of the local build's `/beat/` page: the header, handle field, the 2026 calendar and the real contribution summary, over a caption band in Beat's own palette. Upload it at **Settings → General → Social preview → Edit → Upload** in the repository; GitHub has no API for that setting. The live `/beat/` page carries its own card, `web/activity.png` at 1200 × 630, and `node scripts/check-preview.mjs` proves the served bytes equal the local file.
 
 ## Refresh the activity snapshot
 

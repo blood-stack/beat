@@ -69,6 +69,15 @@ preview/download equality.
 
 Run `NODE_PATH=… node scripts/timeline.cjs URL` to check the slider at 390 and 1280 with both APIs answered from `assets/`. `--shot` writes `web/timeline.png`.
 
+## Link preview
+
+- **Action** Run `node scripts/social-preview.mjs` after a `pnpm build`.
+  **Expected** It writes `assets/social-preview.png` at 1280 × 640 under 1 MB, showing the real header, handle field, 2026 calendar and current contribution summary over the caption band.
+- **Action** Run `node scripts/check-preview.mjs`.
+  **Expected** It passes: `/beat/` names `activity.png` in `og:image` and serves bytes equal to `web/activity.png`.
+- **Action** Open the repository on GitHub and read the shared link.
+  **Expected** The uploaded card appears once it is set at Settings → General → Social preview → Edit → Upload; the API cannot set it.
+
 ## Bloodstack commit highlight
 
 - **Action** Play both Bloodstack films linked in the README.
