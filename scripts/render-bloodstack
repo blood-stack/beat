@@ -6,7 +6,6 @@ dir=.blood/stack
 mkdir -p "$dir"
 python3 scripts/film.py --bloodstack
 ffmpeg -v error -y -width 1480 -i ../bloodstack/plans/prototype/bloodstack-logo.svg "$dir/logo.png"
-node scripts/movie.mjs --bloodstack
 for project in beat visit; do
     "$shot" project validate "$dir/$project.json" --preflight
     "$shot" project render "$dir/$project.json" --no-audio --progress --replace -o "$dir/$project.mp4"

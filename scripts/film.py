@@ -9,8 +9,9 @@ root = Path('.blood/stack' if stack else '.blood')
 if stack:
     snapshot = json.loads(Path('assets/bloodstack-commits.json').read_text())
     month = snapshot['commits']
-    assert snapshot['start'] == '2026-12-24' and len(month) == 8 and sum(month) == 1548
+    assert snapshot['start'] == '2026-12-24' and len(month) == 8 and sum(month) == 1552
     assert month.index(max(month)) == 4 and max(month) == 278
+    assert snapshot['organization'] == 'blood-stack' and snapshot['author'] == 'Kevin-Mok'
     active = len(month)
 else:
     days = json.loads(Path('assets/kevin-mok.json').read_text())['contributions']
@@ -22,7 +23,7 @@ root.mkdir(exist_ok=True)
 font = TTFont('web/hack-bold.woff2')
 font.flavor = None
 font.save(root / 'Hack-Bold.ttf')
-media = {'poster': 'poster.mp4' if stack else '../web/example.mp4'}
+media = {} if stack else {'poster': '../web/example.mp4'}
 clips = []
 red, ink, white = '#FF304B', '#0A080A', '#FFF5EE'
 
@@ -55,11 +56,13 @@ def title(name, text, start, end, y, size, color, track=5, **motion):
 
 if stack:
     media['logo'] = 'logo.png'
-    layer('scan', 'poster', 0, 0, 180, scale_x=5, scale_y=5,
-          tx=keys((0, -3570), (179, -3800)), ty=-1245)
-    block('shade', 1, 0, 180, [0, 0, 1920, 1080], '#0A080AC0')
-    layer('brand', 'logo', 2, 0, 180, [690, 64, 540, 134])
-    title('author', '@Kevin-Mok   /   GITHUB', 16, 180, 944, 40, white)
+    block('ground', 0, 0, 180, [0, 0, 1920, 1080], ink)
+    for i, count in enumerate(month):
+        height = 2*round(200*count/max(month))
+        block(f'intro{i}', 1+i, 4*i, 180, [152+210*i, 1080-height, 144, height],
+              '#370F18', anchor_y=1080, scale_y=keys((0, .01), (45, 1)))
+    layer('brand', 'logo', 9, 0, 180, [690, 64, 540, 134])
+    title('author', '@Kevin-Mok   /   GITHUB', 16, 180, 944, 40, white, 10)
 else:
     # Travel along the actual calendar strip behind the opening type.
     layer('scan', 'poster', 0, 0, 180, scale_x=5, scale_y=5,
@@ -67,22 +70,37 @@ else:
     block('shade', 1, 0, 180, [0, 0, 1920, 1080], '#141118CB')
 
     title('login', '@Kevin-Mok   /   GITHUB', 0, 180, 140, 44, white)
-title('days', str(active), 4, 180, 454, 420, white, 6)
-title('label', 'ACTIVE DAYS', 15, 180, 792, 82, red, 7)
+title('days', str(active), 4, 180, 454, 420, white, 11 if stack else 6)
+title('label', 'ACTIVE DAYS', 15, 180, 792, 82, red, 12 if stack else 7)
 
 # Each column is a December day. Zero counts have no bar.
 block('scarlet', 0, 180, 390, [0, 0, 1920, 1080], red)
 title('month', 'DEC 24 - 31   /   2026' if stack else 'DECEMBER 2026', 180, 390, 120, 54, ink)
-title('sum', f'{sum(month):,}', 185, 390, 354, 314, white, 6)
-title('unit', 'COMMITS' if stack else 'CONTRIBUTIONS', 196, 390, 576, 54, ink, 7)
-block('axis', 1, 180, 390, [122, 954, 1676, 4], ink)
-for i, count in enumerate(month):
-    if count:
+title('sum', f'{sum(month):,}', 185, 390, 310 if stack else 354, 236 if stack else 314, white, 6)
+title('unit', 'COMMITS' if stack else 'CONTRIBUTIONS', 196, 390, 490 if stack else 576, 54, ink, 7)
+def chart(start, end, bars, highlight):
+    block(f'axis{start}', 1, start, end, [122, 954, 1676, 4], bars)
+    for i, count in enumerate(month):
+        if not count:
+            continue
         height = max(4, round(154*count/max(month))*2)
-        block(f'dec{i+1}', 10+i, 196+(10 if stack else 3)*i, 390,
-              [152+210*i, 954-height, 144, height] if stack else [132+54*i, 954-height, 36, height],
-              white if count == max(month) else ink,
-              anchor_y=954, scale_y=keys((0, 0.01), (28, 1)))
+        x = 152+210*i if stack else 132+54*i
+        at = start+16+(6 if stack else 3)*i
+        color = highlight if count == max(month) else bars
+        block(f'dec{start}_{i}', 10+i, at, end,
+              [x, 954-height, 144 if stack else 36, height], color,
+              anchor_y=954, scale_y=keys((0, .01), (28, 1)))
+        if stack:
+            for key, value, y, size, tint, track in (
+                ('day', 24+i, 1004, 40, bars, 20+i),
+                ('count', count, 908-height, 52, color, 30+i)):
+                name = f'{key}{start}_{i}'
+                media[name] = dict(type='text', text=str(value), font='Hack-Bold.ttf', size=size, color=tint)
+                layer(name, name, track, at+18, end, [x-24, y-size, 192, size*2],
+                      opacity=keys((0, 0), (10, 1)))
+
+
+chart(180, 390, ink, white)
 
 # Lift sparks behind the brightest day.
 block('night', 0, 390, 600, [0, 0, 1920, 1080], ink)
@@ -100,12 +118,22 @@ for i, count in enumerate(month if stack else month[21:30]):
     side = 36 if count == max(month) else 20
     block(f'light{i}', 10+i, 402+4*i, 600, [704+i*64-side//2, 756-side//2, side, side],
           white if count == max(month) else red, opacity=keys((0, 0), (12, 1)))
-zoom = keys((0, 1.045), (90, 1))
-layer('reveal', 'poster', 0, 600, 840, scale_x=zoom, scale_y=zoom,
-      ty=keys((0, 14), (90, 0)))
+if stack:
+    block('summary', 0, 600, 840, [0, 0, 1920, 1080], ink)
+    layer('summaryLogo', 'logo', 2, 600, 840, [690, 64, 540, 134])
+    title('total', f'{sum(month):,} COMMITS', 600, 840, 336, 142, white)
+    title('range', 'DEC 24 - 31   /   2026', 606, 840, 490, 46, white, 6)
+    chart(600, 840, red, white)
+else:
+    zoom = keys((0, 1.045), (90, 1))
+    layer('reveal', 'poster', 0, 600, 840, scale_x=zoom, scale_y=zoom,
+          ty=keys((0, 14), (90, 0)))
 project = dict(version=1, rate='60', size=[1920, 1080], media=media, clips=clips,
                markers=dict(active=0, december=180, peak=390, reveal=600))
 assert max(c['at']+c['duration'] for c in clips) == 840
+if stack:
+    assert all(n % 2 == 0 for clip in clips for n in clip.get("rect", []))
+    assert [media[f"count180_{i}"]["text"] for i in range(active)] == list(map(str, month))
 (root/'beat.json').write_text(json.dumps(project, indent=2))
 
 # Keep the invitation at normal speed in both cuts.

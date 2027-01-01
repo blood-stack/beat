@@ -16,7 +16,7 @@ if (stack) {
   })
   const app = await connect(await WebAssembly.compile(load('beat.wasm')),author)
   const {view,bytes} = app.receive(200,Buffer.from(JSON.stringify({contributions})),load('hack.png'))
-  assert.equal(view.alt,'@Kevin-Mok · 1,548 contributions · JAN 1, 2026 - DEC 31, 2026')
+  assert.equal(view.alt,'@Kevin-Mok · 1,552 contributions · JAN 1, 2026 - DEC 31, 2026')
   poster = execFileSync('python3',['scripts/stack-poster.py'],{input:bytes})
 } else {
   poster = load('example.png')

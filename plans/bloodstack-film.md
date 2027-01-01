@@ -13,3 +13,14 @@ Risk: commit search and the contribution calendar count different events. Use th
 The closing three seconds invite viewers to explore bloodstack.dev at normal speed in both cuts. The site returned HTTP 200. Bloodshot 0.1.2 rendered both projects on Vulkan. Frame 90 repeated with BGRA SHA-256 e73956f3a7192af36082a9e69bd199e6bef3af94c5709fe7bd4ff8dd927e8ced.
 
 Both 1080p60 files decoded fully (1,020 and 600 pictures). Bloodshot picture QA passed with zero flash warnings or violations. Reviewed the four shots and closing card. Beat poster and timeline regression checks passed. No site deployment is needed.
+
+## Eight-day editor revision
+
+- [x] Check GitHub GraphQL for Kevin-Mok in blood-stack, Dec 24–31. The screenshot matches 1,553 contributions including 1,552 commits. Only Dec 31 changed, from 199 to 203.
+- [x] Confirm RED. The editor project lacked individual count labels.
+- [x] Label each day, replace the annual reveal with the daily chart and retain both timings.
+- [x] Validate projects, inspect frames, check decoded lengths and picture QA.
+
+Keep the general Beat sample, unrelated timeline commits and two untracked videos separate. Revert the film change to recover the original cuts.
+
+Bloodshot 0.1.2 rendered both editor projects on Vulkan. Reviewed frames 120, 340, 520 and 760. The two frame 760 renders matched at BGRA SHA-256 6203d0b77ea4e4d29b9c3f093d411abd25ced962490824d9bf29f88f725e3b8f. After the interrupted export, reran the packaging loop on the completed renders. Both 1080p60 cuts passed picture QA with zero flash warnings and violations. Decoded 1,020 and 600 frames. The original account-wide project still passes preflight.
