@@ -35,7 +35,7 @@ is not one of the first three projects in `bloodstack/plans/prototype/index.html
 - [x] Write `CHANGELOG.md` at `0.1.0`.
 - [x] Set About, topics and homepage; verify from the API.
 - [x] Rerun Blink audit, `node plans/prototype-checks/inventory.test.mjs`, and the byte check.
-- [ ] Commit and push.
+- [x] Commit and push.
 
 ## Risks
 
@@ -53,6 +53,7 @@ Recorded after each step in the section below.
 - `node scripts/publish.mjs --verify` → one mismatch, `timeline.json`, the 15-minute timer file; every other of the 31 release assets matched.
 - Blink after: `https://github.com/blood-stack/beat` title and description now name the new About line; the repository card stays GitHub's generated 1200 × 600 until the Settings upload.
 - `gh repo view --json description,homepageUrl` → 142-character About line, homepage `https://bloodstack.dev/beat/`; `gh api repos/blood-stack/beat/topics` → 12 topics.
+- Pushed to `origin/main`; `raw.githubusercontent.com/blood-stack/beat/main/README.md` and `.../assets/social-preview.png` both answer 200.
 
 Remaining manual step: upload `assets/social-preview.png` at Settings → General →
 Social preview → Edit → Upload. GitHub exposes no API for that setting.
