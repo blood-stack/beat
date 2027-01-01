@@ -5,9 +5,9 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
 ## Contribution activity
 
 - **Action** Open `/beat/` at 390, 768, 1280 and 1440 pixels wide.
-  **Expected** The 105 px Beat lockup sits over the nav (the nav wraps below it at 390 pixels) and the summary names the account: `@Kevin-Mok · 5,691 contributions...`. The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
-- **Action** Click a calendar day, a month label, a different year and a typed From/To date.
-  **Expected** The feed paints on the next frame with no loading message, repository bars grow into place, and the browser address carries `#NAME/START/END`.
+  **Expected** The 105 px Beat lockup sits over the nav (the nav wraps below it at 390 pixels) and the summary names the account and the rolling window: `@Kevin-Mok · N contributions in the last 365 days…`. The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker opens on `Last 365 days` and lists every public year, and the default calendar runs from JAN 2, 2026 to JAN 1, 2027.
+- **Action** Click a calendar day, a month label, a different year, `Last 365 days` and a typed From/To date.
+  **Expected** The feed paints on the next frame with no loading message, repository bars grow into place, and the browser address carries `#NAME/START/END`. A month at either end of the rolling window titles itself with its own year; `Last 365 days` returns to the rolling grid.
 - **Action** Watch the Network panel while changing dates for the bundled account.
   **Expected** No request to `api.github.com/search/commits`; the saved snapshot answers locally.
 - **Action** Scroll to the feed.
@@ -22,7 +22,7 @@ Run `NODE_PATH=… node scripts/activity.cjs URL` with Chrome and playwright-cor
 ## Poster
 
 - **Action** Open `/beat/poster.html` at 390, 768, 1280 and 1440 pixels wide.
-  **Expected** All controls fit. The initial example shows @Kevin-Mok and 5,662 contributions over Dec 28, 2025 – Dec 31, 2026.
+  **Expected** All controls fit. The initial example shows @Kevin-Mok and 6,050 contributions over Jan 2, 2026 – Jan 1, 2027, the last 365 days.
 - **Action** Choose 30 days, 90 days or a manual From/To range, then Generate.
   **Expected** The preview dates and total change to that range. Dates under 140 days get larger cells and month/weekday labels; longer ranges stay the year grid.
 - **Action** Submit a public GitHub login and click Download PNG.
@@ -72,7 +72,7 @@ Run `NODE_PATH=… node scripts/timeline.cjs URL` to check the slider at 390 and
 ## Link preview
 
 - **Action** Run `node scripts/social-preview.mjs` after a `pnpm build`.
-  **Expected** It writes `assets/social-preview.png` at 1280 × 640 under 1 MB, showing the real header, handle field, 2026 calendar and current contribution summary over the caption band.
+  **Expected** It writes `assets/social-preview.png` at 1280 × 640 under 1 MB, showing the real header, handle field, rolling 365-day calendar and current contribution summary over the caption band.
 - **Action** Run `node scripts/check-preview.mjs`.
   **Expected** It passes: `/beat/` names `activity.png` in `og:image` and serves bytes equal to `web/activity.png`.
 - **Action** Open the repository on GitHub and read the shared link.

@@ -22,10 +22,10 @@ const module = await WebAssembly.compile(readFileSync('web/beat.wasm'))
 const font = readFileSync('web/hack.png')
 const fixture = readFileSync('assets/kevin-mok.json')
 const generate = async () => {
-  const app = await connect(module,'Kevin-Mok','2025-12-28','2026-12-31')
+  const app = await connect(module,'Kevin-Mok','2026-01-02','2027-01-01')
   assert.equal(app.initial.url,'https://github-contributions-api.jogruber.de/v4/Kevin-Mok')
   const {view, bytes} = app.receive(200,fixture,font)
-  assert.equal(view.alt,'@Kevin-Mok · 5,662 contributions · DEC 28, 2025 - DEC 31, 2026',view.message)
+  assert.equal(view.alt,'@Kevin-Mok · 6,050 contributions · JAN 2, 2026 - JAN 1, 2027',view.message)
   assert.equal(view.file,'beat-Kevin-Mok.png')
   return Buffer.from(bytes)
 }

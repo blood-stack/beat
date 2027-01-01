@@ -80,13 +80,15 @@ async function check(browser, width) {
   page.on('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.dismiss() })
   await intercept(page)
 
-  // The bundled Kevin-Mok snapshot opens on the latest year and 30 days.
+  // The bundled Kevin-Mok snapshot opens on the rolling 365-day window and the
+  // latest 30 days; the fixture's last 365 loaded days are calendar 2026.
   await page.goto(root)
   await wait(page, '#summary',
-    '@Kevin-Mok · 5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+    '@Kevin-Mok · 5,691 contributions in the last 365 days · 267 active days · busiest DEC 28, 2026 with 344')
   assert.equal(await page.locator('#grid .cell').count(), 365)
   assert.equal(await page.locator('#grid .month').count(), 12)
-  assert.equal(await page.locator('#year option').count(), 10)
+  assert.equal(await page.locator('#year option').count(), 11)
+  assert.equal(await page.locator('#year').inputValue(), 'last')
   assert.equal(await page.locator('#start').inputValue(), '2026-12-02')
   assert.equal(await page.locator('#end').inputValue(), '2026-12-31')
   await page.waitForFunction(() => /public commits in/.test(
@@ -110,9 +112,9 @@ async function check(browser, width) {
   await page.keyboard.press('Enter')
   assert.equal(await page.locator('#start').inputValue(), '2026-12-29')
 
-  // A month label selects that month.
-  await page.locator('#grid .month[data-from="3239"]').click()
-  await wait(page, '#range-label', 'Public commits · JAN 1, 2026 to JAN 31, 2026')
+  // A month label selects that month and titles it with its own year.
+  await page.locator('#grid .month[title="Select DEC 2026"]').click()
+  await wait(page, '#range-label', 'Public commits · DEC 1, 2026 to DEC 31, 2026')
 
   // Changing the year repaints the calendar and selects that year's last days.
   await page.locator('#year').selectOption('2018')
@@ -167,10 +169,10 @@ async function check(browser, width) {
 async function capture(browser) {
   const context = await browser.newContext({viewport: {width: 1200, height: 630}})
   const page = await context.newPage()
-  await intercept(page)
+  // The shipped card shows the real bundled snapshot, so no API is answered.
   await page.goto(root)
-  await wait(page, '#summary',
-    '@Kevin-Mok · 5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+  await page.waitForFunction(() => /contributions in the last 365 days/.test(
+    document.querySelector('#summary')?.textContent ?? ''), null, {timeout: 30000})
   await page.waitForFunction(() => document.querySelectorAll('#activity .repo').length > 0,
     null, {timeout: 30000})
   mkdirSync('web', {recursive: true})

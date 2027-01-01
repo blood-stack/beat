@@ -44,7 +44,9 @@ Measured facts and earlier contracts live in [timeline.md](timeline.md) and
   feed cannot be derived from commit search, so activity groups contain commits
   only.
 - **State:** `#NAME/YYYY-MM-DD/YYYY-MM-DD` for both interactive pages. The
-  activity page additionally keeps the calendar year in the year picker.
+  activity page additionally keeps the calendar year in the year picker;
+  [beat-rolling-365.md](beat-rolling-365.md) makes its default calendar the
+  last 365 loaded days with `Last 365 days` as a picker option.
 - **Naming:** `index.html` becomes the activity page, `timeline.html` the
   slider. `timeline.css`/`timeline.js` stay with the slider; `activity.css`/
   `activity.js` are new.

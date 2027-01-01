@@ -4,11 +4,11 @@
 
 [Read the activity](https://bloodstack.dev/beat/) · [Make a poster](https://bloodstack.dev/beat/poster.html) · [Explore the timeline](https://bloodstack.dev/beat/timeline.html) · [Watch the loop](https://bloodstack.dev/beat/example.mp4) · [7-second film](https://bloodstack.dev/beat/highlight-2x.mp4) · [14-second film](https://bloodstack.dev/beat/highlight.mp4) · [Browser checks](docs/smoke-tests.md) · [Range and activity plan](plans/beat-range-activity.md)
 
-![Beat poster showing Kevin-Mok's 5,662 contributions](web/example.png)
+![Beat poster showing Kevin-Mok's 6,050 contributions](web/example.png)
 
-*The shipped sample poster: @Kevin-Mok's 5,662 contributions over Dec 28, 2025 – Dec 31, 2026, rendered from the saved public response in [assets/kevin-mok.json](assets/kevin-mok.json). Peak days carry a bloom; the rest of the calendar uses a logarithmic scarlet ramp.*
+*The shipped sample poster: @Kevin-Mok's 6,050 contributions over Jan 2, 2026 – Jan 1, 2027, the last 365 days rendered from the saved public response in [assets/kevin-mok.json](assets/kevin-mok.json). Peak days carry a bloom; the rest of the calendar uses a logarithmic scarlet ramp.*
 
-GitHub's green grid answers "did I commit?" but not "what did this stretch look like". Beat answers three ways. `/beat/` reads a GitHub user's contribution activity with a year picker, a black-and-red calendar and a commit feed grouped by repository. `/beat/poster.html` creates a 1920 × 1080 poster for any public date range, and the calendar zooms: a month gets large cells, month labels and weekday labels; a year stays a 53-week grid that splits into two stacked half-year grids when a phone would otherwise shrink every cell below 10 px. `/beat/timeline.html` keeps the slider across the whole public history.
+GitHub's green grid answers "did I commit?" but not "what did this stretch look like". Beat answers three ways. `/beat/` reads a GitHub user's contribution activity with a rolling 365-day calendar, a year picker and a commit feed grouped by repository. `/beat/poster.html` creates a 1920 × 1080 poster for any public date range, and the calendar zooms: a month gets large cells, month labels and weekday labels; a year stays a 53-week grid that splits into two stacked half-year grids when a phone would otherwise shrink every cell below 10 px. `/beat/timeline.html` keeps the slider across the whole public history.
 
 Enter a handle and Beat sums the returned daily counts, lines up Sundays, maps activity to scarlet on a logarithmic scale, and composites the whole poster — glyphs, bloom, heatmap — into one RGBA buffer before encoding a PNG. In the recorded real data the busiest day had 344 contributions and the median active day had eight, which is exactly why the scale is logarithmic.
 
@@ -18,7 +18,7 @@ The site is static: the calendar, poster, PNG encoder, commit feed and animation
 
 | Try it | What happens |
 |---|---|
-| **Read the activity** page | Pick a year, click a day or month, and read the repository commit feed for that range |
+| **Read the activity** page | Open the last 365 days, pick a year, click a day or month, and read the repository commit feed for that range |
 | Enter a handle and dates, press **Generate** | A new poster appears for that account and range, and the heatmap zooms to the chosen days |
 | **Download PNG** | A 1920 × 1080 PNG that matches the preview pixel for pixel |
 | **Download MP4** | A silent four-second loop, 1920 × 1080 at 60 fps, 240 frames |
@@ -61,9 +61,9 @@ To publish, run `node scripts/publish.mjs`, which tests and copies the release i
 
 ## Link preview
 
-![Beat card: header, handle field, year 2026 calendar and the real contribution summary over a caption band](assets/social-preview.png)
+![Beat card: header, handle field, rolling 365-day calendar and the real contribution summary over a caption band](assets/social-preview.png)
 
-`assets/social-preview.png` is the GitHub card, composed by `scripts/social-preview.mjs` from a screenshot of the local build's `/beat/` page: the header, handle field, the 2026 calendar and the real contribution summary, over a caption band in Beat's own palette. Upload it at **Settings → General → Social preview → Edit → Upload** in the repository; GitHub has no API for that setting. The live `/beat/` page carries its own card, `web/activity.png` at 1200 × 630, and `node scripts/check-preview.mjs` proves the served bytes equal the local file.
+`assets/social-preview.png` is the GitHub card, composed by `scripts/social-preview.mjs` from a screenshot of the local build's `/beat/` page: the header, handle field, the rolling 365-day calendar and the real contribution summary, over a caption band in Beat's own palette. Upload it at **Settings → General → Social preview → Edit → Upload** in the repository; GitHub has no API for that setting. The live `/beat/` page carries its own card, `web/activity.png` at 1200 × 630, and `node scripts/check-preview.mjs` proves the served bytes equal the local file.
 
 ## Refresh the activity snapshot
 

@@ -87,10 +87,24 @@ test "a year becomes coloured cells, totals and month columns" {
     assert view.cells[2].color == 0x1b1718
     assert view.months.len() == 1
     assert view.months[0].label == "DEC"
+    assert view.months[0].year == 2026
     assert view.months[0].column == 0
     assert view.months[0].from == 0
     assert view.months[0].to == 2
     let empty = calendar(beatcore.History { first: 1, counts: Vec.new<u32>() }, 0, 0)
     assert empty.message == "No public contributions yet."
     assert empty.cells.is_empty()
+}
+
+test "a window crossing new year labels each month with its own year" {
+    let counts = Vec.filled<u32>(5, 1)
+    let h = beatcore.History { first: 739979, counts: move counts }
+    let view = calendar(h, 0, 4)
+    assert view.months.len() == 2
+    assert view.months[0].label == "DEC"
+    assert view.months[0].year == 2026
+    assert view.months[1].label == "JAN"
+    assert view.months[1].year == 2027
+    assert view.months[1].from == 3
+    assert view.months[1].to == 4
 }

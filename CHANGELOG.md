@@ -3,6 +3,19 @@
 All notable changes to Beat. Versions follow the released site generation, not
 the Blood compiler version.
 
+## 0.5.0 — 2027-01-01
+
+- Roll both heatmaps to the last 365 loaded days. The activity calendar now
+  opens on `Last 365 days` (JAN 2, 2026 – JAN 1, 2027 today) and spans two years
+  when it must; the year picker keeps every public year for historical
+  browsing, and month buttons carry their own year.
+- Move the poster sample and form default to the same rolling window and
+  refresh `assets/kevin-mok.json`, `web/example.png` and `web/example.mp4` from
+  it: @Kevin-Mok's 6,050 contributions over JAN 2, 2026 – JAN 1, 2027.
+- Refresh `web/activity.png` and `assets/social-preview.png` from the rolling
+  calendar, and match the browser checks, README and smoke tests to the new
+  summary and sample.
+
 ## 0.4.0 — 2027-01-01
 
 - Render the header lockup at 105 px, 2.5x the previous 42 px, and let the
