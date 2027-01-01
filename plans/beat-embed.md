@@ -37,9 +37,9 @@ catalog's `#beat` section a working heatmap for any GitHub user, the way the
       `package.json` to 0.6.0.
 - [x] Mount `beat/inline.js` + `beat/inline.css` in the Bloodstack catalog.
 - [x] Run `pnpm test`, the browser activity check and the catalog check.
-- [ ] Publish with `scripts/publish.mjs`, deploy Bloodstack, verify live bytes.
+- [x] Publish with `scripts/publish.mjs`, deploy Bloodstack, verify live bytes.
 
-## Verification
+## Verification evidence
 
 - `pnpm test` → check, lint, 41/41 Blood tests, WASM build, poster PNG, timeline.
 - `NODE_PATH=… node scripts/activity.cjs http://127.0.0.1:4411/` → PASS at 390 and
@@ -48,6 +48,12 @@ catalog's `#beat` section a working heatmap for any GitHub user, the way the
   365 cells; reported heights 306 px at 1280 and 431 px at 390; no horizontal
   overflow; standalone `/beat/#Kevin-Mok` still shows its header and
   `./beat.svg?v=2`.
+- `node scripts/publish.mjs` → 32 files copied; `--verify` → `✅
+  https://bloodstack.dev/beat/ matches all 32 release files` after deploy.
+- Live `https://bloodstack.dev/beat/` carries `beat.svg?v=2` and the embed
+  bootstrap; `https://bloodstack.dev/beat/?embed=1#torvalds` paints
+  `@torvalds · 4,075 contributions in the last 365 days · 354 active days`
+  with its header hidden, while `/beat/` keeps its full frame.
 
 ## Risks and rollback
 
