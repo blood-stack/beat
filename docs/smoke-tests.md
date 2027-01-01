@@ -5,7 +5,7 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
 ## Contribution activity
 
 - **Action** Open `/beat/` at 390, 768, 1280 and 1440 pixels wide.
-  **Expected** The black-and-red calendar fits or scrolls inside its card, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
+  **Expected** The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
 - **Action** Click a calendar day, a month label and a different year.
   **Expected** The date inputs and selected cells follow each click, the browser address carries `#NAME/START/END`, and the heading reads the new range.
 - **Action** Scroll to the feed.

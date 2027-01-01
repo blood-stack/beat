@@ -8,7 +8,7 @@
 
 *The shipped sample poster: @Kevin-Mok's 5,662 contributions over Dec 28, 2025 – Dec 31, 2026, rendered from the saved public response in [assets/kevin-mok.json](assets/kevin-mok.json). Peak days carry a bloom; the rest of the calendar uses a logarithmic scarlet ramp.*
 
-GitHub's green grid answers "did I commit?" but not "what did this stretch look like". Beat answers three ways. `/beat/` reads a GitHub user's contribution activity with a year picker, a black-and-red calendar and a commit feed grouped by repository. `/beat/poster.html` creates a 1920 × 1080 poster for any public date range, and the calendar zooms: a month gets large cells, month labels and weekday labels; a year stays a 53-week grid. `/beat/timeline.html` keeps the slider across the whole public history.
+GitHub's green grid answers "did I commit?" but not "what did this stretch look like". Beat answers three ways. `/beat/` reads a GitHub user's contribution activity with a year picker, a black-and-red calendar and a commit feed grouped by repository. `/beat/poster.html` creates a 1920 × 1080 poster for any public date range, and the calendar zooms: a month gets large cells, month labels and weekday labels; a year stays a 53-week grid that splits into two stacked half-year grids when a phone would otherwise shrink every cell below 10 px. `/beat/timeline.html` keeps the slider across the whole public history.
 
 Enter a handle and Beat sums the returned daily counts, lines up Sundays, maps activity to scarlet on a logarithmic scale, and composites the whole poster — glyphs, bloom, heatmap — into one RGBA buffer before encoding a PNG. In the recorded real data the busiest day had 344 contributions and the median active day had eight, which is exactly why the scale is logarithmic.
 

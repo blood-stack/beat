@@ -80,7 +80,7 @@ async function check(browser, width) {
   await wait(page, '#summary',
     '5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
   assert.equal(await page.locator('#grid .cell').count(), 365)
-  assert.equal(await page.locator('#months button').count(), 12)
+  assert.equal(await page.locator('#grid .month').count(), 12)
   assert.equal(await page.locator('#year option').count(), 10)
   assert.equal(await page.locator('#start').inputValue(), '2026-12-02')
   assert.equal(await page.locator('#end').inputValue(), '2026-12-31')
@@ -102,7 +102,7 @@ async function check(browser, width) {
   assert.equal(await page.locator('#start').inputValue(), '2026-12-29')
 
   // A month label selects that month.
-  await page.locator('#months button[data-from="3239"]').click()
+  await page.locator('#grid .month[data-from="3239"]').click()
   await wait(page, '#range-label', 'Public commits · JAN 1, 2026 to JAN 31, 2026')
 
   // Changing the year repaints the calendar and selects that year's last days.
