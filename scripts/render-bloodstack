@@ -2,14 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 shot=${BLOODSHOT:-bloodshot}
+if (( $# > 1 )) || [[ $# == 1 && $1 != --dry-run ]]; then
+    echo "Usage: scripts/render-bloodstack [--dry-run]" >&2
+    exit 2
+fi
 dir=.blood/stack
 mkdir -p "$dir"
 python3 scripts/film.py --bloodstack
 ffmpeg -v error -y -width 1480 -i ../bloodstack/plans/prototype/bloodstack-logo.svg "$dir/logo.png"
 for project in beat visit; do
     "$shot" project validate "$dir/$project.json" --preflight
+    [[ ${1:-} == --dry-run ]] && continue
     "$shot" project render "$dir/$project.json" --no-audio --progress --replace -o "$dir/$project.mp4"
 done
+[[ ${1:-} == --dry-run ]] && exit 0
 for speed in 1 2; do
     name=bloodstack
     if [[ $speed == 2 ]]; then name=bloodstack-2x; fi

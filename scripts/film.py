@@ -57,10 +57,6 @@ def title(name, text, start, end, y, size, color, track=5, **motion):
 if stack:
     media['logo'] = 'logo.png'
     block('ground', 0, 0, 180, [0, 0, 1920, 1080], ink)
-    for i, count in enumerate(month):
-        height = 2*round(200*count/max(month))
-        block(f'intro{i}', 1+i, 4*i, 180, [152+210*i, 1080-height, 144, height],
-              '#370F18', anchor_y=1080, scale_y=keys((0, .01), (45, 1)))
     layer('brand', 'logo', 9, 0, 180, [690, 64, 540, 134])
     title('author', '@Kevin-Mok   /   GITHUB', 16, 180, 944, 40, white, 10)
 else:
@@ -75,9 +71,18 @@ title('label', 'ACTIVE DAYS', 15, 180, 792, 82, red, 12 if stack else 7)
 
 # Each column is a December day. Zero counts have no bar.
 block('scarlet', 0, 180, 390, [0, 0, 1920, 1080], red)
-title('month', 'DEC 24 - 31   /   2026' if stack else 'DECEMBER 2026', 180, 390, 120, 54, ink)
-title('sum', f'{sum(month):,}', 185, 390, 310 if stack else 354, 236 if stack else 314, white, 6)
-title('unit', 'COMMITS' if stack else 'CONTRIBUTIONS', 196, 390, 490 if stack else 576, 54, ink, 7)
+
+if stack:
+    title('ranking', 'TOP PUBLIC REPOS BY COMMITS', 180, 390, 160, 60, ink)
+    for i, (repo, count) in enumerate(snapshot['topRepos']):
+        title(f'repo{i}', f'{repo:<12}{count:>3}', 186+8*i, 390, 380+220*i,
+              136, white if i == 0 else ink, 6+i)
+else:
+    title('month', 'DECEMBER 2026', 180, 390, 120, 54, ink)
+    title('sum', f'{sum(month):,}', 185, 390, 354, 314, white, 6)
+    title('unit', 'CONTRIBUTIONS', 196, 390, 576, 54, ink, 7)
+
+
 def chart(start, end, bars, highlight):
     block(f'axis{start}', 1, start, end, [122, 954, 1676, 4], bars)
     for i, count in enumerate(month):
@@ -100,7 +105,8 @@ def chart(start, end, bars, highlight):
                       opacity=keys((0, 0), (10, 1)))
 
 
-chart(180, 390, ink, white)
+if not stack:
+    chart(180, 390, ink, white)
 
 # Lift sparks behind the brightest day.
 block('night', 0, 390, 600, [0, 0, 1920, 1080], ink)
@@ -133,7 +139,8 @@ project = dict(version=1, rate='60', size=[1920, 1080], media=media, clips=clips
 assert max(c['at']+c['duration'] for c in clips) == 840
 if stack:
     assert all(n % 2 == 0 for clip in clips for n in clip.get("rect", []))
-    assert [media[f"count180_{i}"]["text"] for i in range(active)] == list(map(str, month))
+    labels = [media[c['src']]['text'] for c in clips if c['id'].startswith('count')]
+    assert labels == list(map(str, month))
 (root/'beat.json').write_text(json.dumps(project, indent=2))
 
 # Keep the invitation at normal speed in both cuts.

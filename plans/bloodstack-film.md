@@ -24,3 +24,11 @@ Both 1080p60 files decoded fully (1,020 and 600 pictures). Bloodshot picture QA 
 Keep the general Beat sample, unrelated timeline commits and two untracked videos separate. Revert the film change to recover the original cuts.
 
 Bloodshot 0.1.2 rendered both editor projects on Vulkan. Reviewed frames 120, 340, 520 and 760. The two frame 760 renders matched at BGRA SHA-256 6203d0b77ea4e4d29b9c3f093d411abd25ced962490824d9bf29f88f725e3b8f. After the interrupted export, reran the packaging loop on the completed renders. Both 1080p60 cuts passed picture QA with zero flash warnings and violations. Decoded 1,020 and 600 frames. The original account-wide project still passes preflight.
+
+## One daily chart
+
+- [x] Reproduce duplicate date counts (16 labels instead of eight). The red chart and summary both used the same series. Even the opening backdrop repeated its shape.
+- [x] Keep the dark summary, remove the backdrop bars and dedicate the red scene to the three most active public repos. Preserve the screenshot snapshot and both runtimes.
+- [x] Check project labels, preflight, decoded frames, visual differences and picture QA. Roll back via the film commit if needed.
+
+Verified the top three public repository counts with the same organization and dates via GitHub GraphQL. Later Beat commits are outside the frozen screenshot total. Reviewed the opening, ranking, peak and daily chart at frames 120, 340, 520 and 760. The dry run passed both preflights. A complete scripts/render-bloodstack run decoded 1,020 and 600 frames with zero QA violations or flash warnings.

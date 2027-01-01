@@ -73,9 +73,9 @@ For another account, generate its poster and choose **Copy prompt**, then paste 
 Watch the [10-second cut](assets/bloodstack-2x.mp4) or the [17-second cut](assets/bloodstack.mp4).
 Both end with a three-second invitation to [bloodstack.dev](https://bloodstack.dev/).
 
-The [daily snapshot](assets/bloodstack-commits.json) counts @Kevin-Mok’s 1,552 GitHub commit contributions in Blood Stack during 2026. Both charts label each day from December 24–31. December 28 peaked at 278 commits. The calendar includes one additional contribution. The organization-filtered GitHub GraphQL contributionsCollection includes private activity visible to the account. The film uses aggregate counts only. Public commit search can show a different total.
+The [daily snapshot](assets/bloodstack-commits.json) counts @Kevin-Mok’s 1,552 GitHub commit contributions in Blood Stack during 2026. The red scene ranks Brightwick, Bloodstack and Bond by commits. The dark chart labels each day from December 24–31 once. December 28 peaked at 278 commits. The calendar includes one additional contribution. The organization-filtered GitHub GraphQL contributionsCollection includes private activity visible to the account. Only public repositories appear by name. Public commit search can show a different total.
 
-To rebuild, run `scripts/render-bloodstack` with the film dependencies above, FFmpeg with librsvg and libx264, and [Bloodstack](https://github.com/blood-stack/bloodstack) checked out at `../bloodstack` for the wordmark. The editable Bloodshot projects are `.blood/stack/beat.json` and `.blood/stack/visit.json`. The script checks both cuts before copying each to `assets/`.
+To rebuild, run `scripts/render-bloodstack` with the film dependencies above, FFmpeg with librsvg and libx264, and [Bloodstack](https://github.com/blood-stack/bloodstack) checked out at `../bloodstack` for the wordmark. The editable Bloodshot projects are `.blood/stack/beat.json` and `.blood/stack/visit.json`. Use `--dry-run` to validate the timelines without encoding. The script checks both cuts before copying each to `assets/`.
 
 ## Data and privacy
 
