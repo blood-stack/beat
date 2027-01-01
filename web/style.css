@@ -5,14 +5,9 @@ body { margin: 0 }
 main { width: min(100% - 40px, 1080px, max(760px, (100svh - 280px) * 16 / 9)); margin: auto; padding: clamp(24px,5vh,60px) 0 32px }
 header, footer, form, label, h1, #download { display: flex; align-items: center; gap: 12px }
 header, footer { justify-content: space-between }
-h1 { font-size: 32px; letter-spacing: -.06em; margin: 0; gap: 10px }
-/* The shipped wordmark: Beat reads deep red on the B and fades to white on
-   the t, matching the icon's heatmap fade. Text stays real text. */
-.logo-wordmark { color: #f4f2ee; padding-inline-end: .04em }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .logo-wordmark { background-image: linear-gradient(100deg, #8a1226 0%, #d61b38 40%, #ff344d 62%, #ff8f9d 80%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent }
-}
-@media (forced-colors: active) { .logo-wordmark { background-image: none; color: CanvasText } }
+h1 { margin: 0 }
+/* One lockup SVG: app icon plus the traced Beat wordmark on its own gradient. */
+.lockup { display: block; height: 42px; width: auto }
 header { margin-bottom: 32px }
 a { color: inherit; text-decoration: none }
 header a,footer span { color: #aaa6a3; font-size: 14px }

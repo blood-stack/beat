@@ -57,7 +57,7 @@ node scripts/check-preview.mjs     # compare the live card bytes
 
 With Python 3 and Pillow installed, this checks and lints Blood, runs sibling tests, builds WASM, decodes both a two-pixel fixture and the real poster, and exercises every timeline and calendar export. See [browser checks](docs/smoke-tests.md) for the interactive, range, download and phone checks. With `playwright-core` on `NODE_PATH`, `node scripts/chrome.cjs URL` drives the poster, `node scripts/activity.cjs URL` the activity page and `node scripts/timeline.cjs URL` the slider. `social-preview.mjs` needs the same `playwright-core` plus a built `web/`, because it screenshots the real page rather than drawing a card.
 
-To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 31 assets against production. The activity timer rewrites `timeline.json` every 15 minutes, so that one file can differ between runs; every other asset must match.
+To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 32 assets against production. The activity timer rewrites `timeline.json` every 15 minutes, so that one file can differ between runs; every other asset must match.
 
 ## Link preview
 
@@ -88,13 +88,28 @@ Inspect the timer with `systemctl --user list-timers beat-activity.timer` and
 
 ## Logo
 
-`web/beat.svg` is the shipped mark: five columns of square blocks on a near-black rounded tile, heights 3, 4, 2, 5, 3, each row fading from `#ff667c` at the top to `#78121c` at the bottom. The same file is the favicon and the header icon. The header wordmark is real text with the reference gradient (`#8a1226` through `#ff344d` to white) painted by `background-clip: text` in `web/style.css`, so it stays selectable and readable by screen readers.
+Two SVGs carry the brand, both measured from the delivered art
+`assets/beat-app-icon.jpeg` and `assets/beat-logo-site.jpeg`.
 
-Chosen from Gemini variant 01, "heatmap fade, red to white", against the four directions in [docs/logo-prototypes](docs/logo-prototypes/README.md). The reference art is `assets/beat-logo-gemini.webp`; the proof strip at 256/64/32/16 px and the header lockup is `docs/logo-prototypes/applied.png`, rendered from `web/beat.svg` through `docs/logo-prototypes/applied-sheet.html`:
+- `web/beat.svg` is the app icon and the favicon: five columns of 60 px square
+  blocks with 15 px gaps on a 512 canvas, heights 3, 4, 2, 5, 3, rows fading
+  `#ff5973`, `#fe425b`, `#ff2246`, `#c81228`, `#620e1e`, on a `#0c0d11` tile
+  with a `#2d2f3b` border and a 100 px radius.
+- `web/beat-lockup.svg` is the header lockup: the same icon plus the octagonal
+  `Beat` wordmark as traced paths on a `#8e0b21` → `#f5efeb` horizontal
+  gradient. The header is one image at 42 px tall, and its alt text is `Beat`.
+
+The wordmark is traced from the reference JPEG by `scripts/trace-wordmark.py`
+(eight contours: four letters and four counters), which keeps the delivered letter
+shapes instead of substituting a system font. Rendered at 10 px per unit, the
+traced letters match the reference at IoU 0.97–0.99.
+
+The proof strip at 256/64/32/16 px plus both lockup sizes is
+`docs/logo-prototypes/applied.png`, rendered from `applied-sheet.html`:
 
 ```sh
 google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
-  --force-device-scale-factor=2 --window-size=900,600 \
+  --force-device-scale-factor=2 --window-size=900,700 \
   --screenshot=docs/logo-prototypes/applied.png \
   "file://$PWD/docs/logo-prototypes/applied-sheet.html"
 ```

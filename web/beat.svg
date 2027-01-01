@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat equalizer mark: five columns of square blocks, bar heights 3, 4, 2, 5, 3, fading from pink at the top to deep red">
-  <rect x="2" y="2" width="508" height="508" rx="120" fill="#0b0c11" stroke="#2c2b31" stroke-width="4"/>
+  <rect x="2" y="2" width="508" height="508" rx="100" fill="#0c0d11" stroke="#2d2f3b" stroke-width="4"/>
   <g shape-rendering="crispEdges">
-    <rect x="378" y="74" width="61" height="61" fill="#ff667c"/>
-    <rect x="150" y="150" width="61" height="61" fill="#fe4d66"/>
-    <rect x="302" y="150" width="61" height="61" fill="#fe4d66"/>
-    <rect x="74" y="226" width="61" height="61" fill="#fe2c4c"/>
-    <rect x="150" y="226" width="61" height="61" fill="#fe2c4c"/>
-    <rect x="302" y="226" width="61" height="61" fill="#fe2c4c"/>
-    <rect x="378" y="226" width="61" height="61" fill="#fe2c4c"/>
-    <rect x="74" y="302" width="61" height="61" fill="#c61429"/>
-    <rect x="150" y="302" width="61" height="61" fill="#c61429"/>
-    <rect x="226" y="302" width="61" height="61" fill="#c61429"/>
-    <rect x="302" y="302" width="61" height="61" fill="#c61429"/>
-    <rect x="378" y="302" width="61" height="61" fill="#c61429"/>
-    <rect x="74" y="378" width="61" height="61" fill="#78121c"/>
-    <rect x="150" y="378" width="61" height="61" fill="#78121c"/>
-    <rect x="226" y="378" width="61" height="61" fill="#78121c"/>
-    <rect x="302" y="378" width="61" height="61" fill="#78121c"/>
-    <rect x="378" y="378" width="61" height="61" fill="#78121c"/>
+    <rect x="376" y="76" width="60" height="60" fill="#ff5973"/>
+    <rect x="151" y="151" width="60" height="60" fill="#fe425b"/>
+    <rect x="301" y="151" width="60" height="60" fill="#fe425b"/>
+    <rect x="76" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="151" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="301" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="376" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="76" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="151" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="226" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="301" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="376" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="76" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="151" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="226" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="301" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="376" y="376" width="60" height="60" fill="#620e1e"/>
   </g>
 </svg>

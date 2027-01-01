@@ -56,3 +56,22 @@ Ship the chosen logo direction — Gemini variant 01, "heatmap fade, red to whit
   low-contrast. The silhouette carries the read; no extra outline is added.
 - Gradient text needs a `forced-colors` fallback and must not clip the
   final `t`.
+
+## Revision 2 — delivered art, 2027-01-01
+
+The delivered files `assets/beat-app-icon.jpeg` and
+`assets/beat-logo-site.jpeg` replaced the reconstructed mark:
+
+- [x] Re-measure the app icon (tile 1536, block 177, gap ~50, radius ~300,
+      rows `#ff5973`/`#fe425b`/`#ff2246`/`#c81228`/`#620e1e`) and rebuild
+      `web/beat.svg` at 60/15 px on 512.
+- [x] Trace the delivered octagonal wordmark with `scripts/trace-wordmark.py`
+      (OpenCV contours → polygons, eight contours) into `web/beat-lockup.svg`
+      with one userSpaceOnUse gradient sampled across the word.
+- [x] Replace the Hack gradient text with the lockup image at 42 px tall and
+      alt text `Beat` on all three pages.
+- [x] Publish `beat-lockup.svg` (32 assets) and refresh the three screenshots.
+
+Evidence: rendered at 2852 × 1000, traced letters match the reference at IoU
+0.973–0.988 against the source crop; headers at 390/1280 px show a 121 × 42
+image with page overflow 0; `pnpm test` green.

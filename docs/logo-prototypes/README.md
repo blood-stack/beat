@@ -6,39 +6,30 @@ record; the site now loads the Gemini variant 01 direction described below.
 
 ## Applied: heatmap fade, red to white
 
-Gemini answered the four-direction prompt with variant 01, and that answer is
-now the shipped logo. The reference art is
-`assets/beat-logo-gemini.webp`; the shipped SVG is `web/beat.svg`, serving as
-the favicon and the header icon on all three pages.
+Gemini's direction won, then the delivered art refined it: the icon comes from
+`assets/beat-app-icon.jpeg`, the lockup and wordmark from
+`assets/beat-logo-site.jpeg`. Shipped files are `web/beat.svg` (favicon and
+header icon) and `web/beat-lockup.svg` (header lockup on all three pages).
 
-- Five columns of square blocks, block 61 px, gap 15 px on a 512 px canvas
-  (the same 25 % gap ratio as the reference's 44/11 px), heights 3, 4, 2, 5, 3.
-- Row fills, top to bottom: `#ff667c`, `#fe4d66`, `#fe2c4c`, `#c61429`,
-  `#78121c`.
-- Tile: `#0b0c11` with a `#2c2b31` border and a 120 px corner radius.
-- Wordmark: real `Beat` text in Hack Bold, gradient `#8a1226` → `#ff344d` →
-  white, painted with `background-clip: text` in `web/style.css`.
+- App icon: five columns of square blocks, block 60 px, gap 15 px on a 512 px
+  canvas, heights 3, 4, 2, 5, 3. Tile `#0c0d11`, border `#2d2f3b` at 4 px,
+  100 px corner radius.
+- Row fills, top to bottom: `#ff5973`, `#fe425b`, `#ff2246`, `#c81228`,
+  `#620e1e`.
+- Wordmark: the octagonal `Beat` letterforms traced from the JPEG into SVG
+  path data by `scripts/trace-wordmark.py`, filled with one horizontal
+  gradient `#8e0b21` → `#c6152f` → `#fe3451` → `#fd8f9e` → `#f5efeb`.
+- Lockup viewBox `0 0 287.2 100`: icon 0–100, wordmark 125.7–285.1, right
+  padding 2.1.
 
-`applied.png` shows the shipped mark at 256/64/32/16 px and the header lockup.
+`applied.png` shows the shipped icon at 256/64/32/16 px and both lockup sizes.
 Regenerate it from `applied-sheet.html`:
 
 ```bash
 google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
-  --force-device-scale-factor=2 --window-size=900,600 \
+  --force-device-scale-factor=2 --window-size=900,700 \
   --screenshot=applied.png "file://$PWD/applied-sheet.html"
 ```
-
-| # | Name | Direction | Tile | Bars | Wordmark |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Pulse | The shipped mark rebuilt with rounded capsules and uneven heights | `#0d1117` | Flat `#ff344d` | Comfortaa 700 |
-| 2 | Spectrum | Same silhouette, five hues | `#12121a` | red, orange, gold, mint, blue | Inter Display 900 |
-| 3 | Encore | Original pixel-block language rearranged as a crescendo | `#0b1512` | mint to gold gradient, ghost blocks | Comfortaa 700 |
-| 4 | Press | Letterpress inversion, one gold bar | `#f4ece0` | ink, gold | Inter Display 900 |
-
-Each direction has an icon master (favicon, bars only) and a lockup master
-(icon plus the `Beat` wordmark inside the tile). Wordmarks in the masters use
-Comfortaa and Inter Display because those are the installed stand-ins; the
-Gemini prompt asks for the musical display faces and licence-safe fallbacks.
 
 Files:
 

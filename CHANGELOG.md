@@ -3,6 +3,20 @@
 All notable changes to Beat. Versions follow the released site generation, not
 the Blood compiler version.
 
+## 0.3.0 — 2027-01-01
+
+- Rebuild `web/beat.svg` from the delivered app icon: 60 px blocks with 15 px
+  gaps, tile `#0c0d11` with a `#2d2f3b` border and a 100 px radius, row fills
+  `#ff5973`, `#fe425b`, `#ff2246`, `#c81228`, `#620e1e`.
+- Add `web/beat-lockup.svg`, the app icon plus the delivered octagonal `Beat`
+  wordmark traced to paths by `scripts/trace-wordmark.py` and filled with the
+  reference red-to-white gradient. The header on all three pages is that one
+  image, 42 px tall, with alt text `Beat`; the Hack gradient text is gone.
+- Publish the new asset (`scripts/publish.mjs`, 32 assets) and refresh
+  `web/activity.png`, `web/timeline.png` and `assets/social-preview.png`.
+- Record the delivered geometry, colours and viewBox in the README and the
+  prototypes README, and refresh `docs/logo-prototypes/applied.png`.
+
 ## 0.2.0 — 2027-01-01
 
 - Replace `web/beat.svg` with the Gemini variant 01 heatmap mark: five columns
