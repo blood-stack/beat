@@ -53,6 +53,15 @@ preview/download equality.
 - **Action** Play the 7-second 2× example, check the 14-second original download and copy the prompt after generating two different posters.
   **Expected** Each copy includes the corresponding handle. If clipboard access is blocked, the text is selected for manual copying. Only GET requests are needed.
 
+## Embed
+
+- **Action** Open `/beat/?embed=1#Kevin-Mok` at 390 and 1280 pixels wide.
+  **Expected** The header, handle field, range controls, feed, note and footer are gone; the calendar, its summary, the year picker and the legend remain, with no horizontal scroll. The page posts `{type: "beat-embed-height", height}` to its parent on load and after a resize.
+- **Action** Open `/beat/#octocat` without a date range.
+  **Expected** A bare `#username` hash opens that account's rolling 365-day calendar, the same as `/beat/` with the handle typed in.
+- **Action** Open `https://bloodstack.dev/#beat` and scroll to the section.
+  **Expected** The frame reports its height and the calendar appears without a scrollbar; typing `octocat` and pressing **Show heatmap** reloads the frame with that account. `Read the full feed ↗` opens `/beat/`.
+
 ## Snapshot refresh
 
 - **Action** Run `node scripts/activity-data.mjs --check`.

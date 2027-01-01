@@ -3,6 +3,18 @@
 All notable changes to Beat. Versions follow the released site generation, not
 the Blood compiler version.
 
+## 0.6.0 — 2027-01-01
+
+- Add `/beat/?embed`, the calendar without the page frame: no header, form,
+  range controls or feed, plus `{type: 'beat-embed-height'}` messages so a host
+  frame fits the heatmap exactly. Unchanged pages keep the full experience.
+- Accept a bare `#username` hash, so an embedded frame opens any public account's
+  rolling calendar without a date range.
+- Version the favicon link (`beat.svg?v=2`) so browsers that cached the earlier
+  mark pick up the shipped app icon; poster and timeline pages match.
+- Mount the heatmap inline on bloodstack.dev's `#beat` section: the catalog owns
+  the username field and frames the real `/beat/` page instead of a screenshot.
+
 ## 0.5.0 — 2027-01-01
 
 - Roll both heatmaps to the last 365 loaded days. The activity calendar now

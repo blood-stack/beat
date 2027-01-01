@@ -26,6 +26,24 @@ The site is static: the calendar, poster, PNG encoder, commit feed and animation
 | **Copy prompt** | Copies instructions that adapt the 14-second example film for your account |
 | **Timeline** | Drags a slider across every public year, zooms into a bar and lists the commits from that period |
 
+## Embed the heatmap
+
+`/beat/?embed` serves the calendar alone: no header, form, range controls or feed. It paints the same WASM cells and saved snapshot, then reports its own height so the host page can size the frame exactly. A bare `#username` hash opens that account's rolling calendar.
+
+The catalog at [bloodstack.dev](https://bloodstack.dev/#beat) mounts it inline with `beat/inline.js`. A host page needs only an iframe plus a height listener:
+
+```html
+<iframe src="/beat/?embed=1#Kevin-Mok" title="Beat contribution heatmap"></iframe>
+<script>
+  addEventListener('message', event => {
+    if (event.data?.type !== 'beat-embed-height') return
+    document.querySelector('iframe').style.height = event.data.height + 'px'
+  })
+</script>
+```
+
+The embedded page posts `{type: 'beat-embed-height', height}` on load and whenever the calendar resizes, so the frame never scrolls.
+
 ## Tech stack
 
 | Layer | Evidence in this repo | Why chosen |
