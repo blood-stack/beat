@@ -79,6 +79,9 @@ the changed data files.
 - `scripts/install-activity-timer --check` verified the units;
   `install` printed `enabled`, the next run at the quarter hour and
   `Linger=yes`.
+- The installed timer fired on its own at 11:00:07, stayed six seconds in local
+  git and eight in GitHub, wrote 5,840 commits and published them; the next run
+  is 11:15. This is the timer proof, not only a manual start.
 - `systemctl --user start beat-activity.service` finished in six seconds and
   wrote 5,832 commits; a second start published new local work. The journal
   shows the local and GitHub phases and `published refreshed activity data`.
@@ -97,6 +100,10 @@ the changed data files.
 - `systemctl --user is-enabled beat-activity.timer`, `list-timers` and
   `loginctl show-user kevin -p Linger` prove the timer is installed and survives
   logout.
+- Live `node scripts/publish.mjs --verify` printed
+  `matches all 31 release files`; the live `activity.json` reports 5,840 commits
+  over 650 days. Live `node scripts/activity.cjs` printed `PASS activity at 390
+  and 1280` with zero search requests.
 - Live `node scripts/publish.mjs --verify` still matches every release file;
   `git -C ../bloodstack log -1` shows the data refresh commit.
 

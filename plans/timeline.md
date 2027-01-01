@@ -400,7 +400,7 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
   `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs`
   passed 3 of 3, and `node scripts/publish.mjs --verify` matched all 30 files.
 - **Done-check:** `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs` exits 0.
-  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 30 release files`, and
+  After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 31 release files`, and
   `~/coding/blood/blink/target/blink https://bloodstack.dev/beat/ --all --audit` shows the new image.
 - **Commit:** `feat: open Beat on its GitHub timeline`
 
@@ -433,7 +433,7 @@ Saved: `prompts/timeline-card.md`. One template serves every card.
 
 - `pnpm test` and both Chrome checks pass on the integrated branch.
 - Kevin opens the printed phone address over Tailscale, drags both handles, zooms into a bar and uses Back.
-- Production matches the 30 release files.
+- Production matches the 31 release files.
 
 ## Progress
 

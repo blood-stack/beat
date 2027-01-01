@@ -150,7 +150,7 @@ Measured facts and earlier contracts live in [timeline.md](timeline.md) and
 - The range poster was reviewed at 369 days, 90 days and 30 days; the short
   ranges keep the caption clear of the calendar.
 - `node scripts/publish.mjs --verify` printed
-  `✅ https://bloodstack.dev/beat/ matches all 30 release files`.
+  `✅ https://bloodstack.dev/beat/ matches all 31 release files`.
 - Blink printed the live Beat activity card at 1200 × 630, 68,494 bytes, with
   title, site, description, image, favicon, canonical and card fields resolved.
 - The live activity page loaded 365 cells, 10 years, 2,668 public commits in 33
