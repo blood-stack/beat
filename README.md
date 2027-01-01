@@ -18,7 +18,7 @@ The site is static: the calendar, poster, PNG encoder, commit feed and animation
 
 | Try it | What happens |
 |---|---|
-| **Read the activity** page | Open the last 365 days, pick a year, click a day or month, and read the repository commit feed for that range |
+| **Read the activity** page | Open the last 365 days, pick a year, click a day or month, and read the repository commit feed for that range, including how many repositories were created in it |
 | Enter a handle and dates, press **Generate** | A new poster appears for that account and range, and the heatmap zooms to the chosen days |
 | **Download PNG** | A 1920 × 1080 PNG that matches the preview pixel for pixel |
 | **Download MP4** | A silent four-second loop, 1920 × 1080 at 60 fps, 240 frames |
@@ -104,6 +104,21 @@ commits only those paths when their bytes change, and pushes them for deployment
 Inspect the timer with `systemctl --user list-timers beat-activity.timer` and
 `journalctl --user -u beat-activity.service`.
 
+`scripts/repo-created.mjs` snapshots one owner's public repository creation
+dates into `assets/blood-stack-repos.json`, newest first. The refresh runs it
+before the bundle, so a new repository updates the created count on both the
+page and the film:
+
+```sh
+node scripts/repo-created.mjs --check --expect 34   # 2026-12-24..2026-12-31
+node scripts/repo-created.mjs --owner Kevin-Mok --kind user
+```
+
+The page counts only owners whose creation dates it has, so a partial answer
+still reads true. A live feed asks GitHub once per owner, stops paging when the
+oldest page is older than the selected range, and omits the count when the
+listing fails or hits the rate limit.
+
 ## Logo
 
 Two SVGs carry the brand, both measured from the delivered art
@@ -154,7 +169,7 @@ For another account, generate its poster and choose **Copy prompt**, then paste 
 Watch the [10-second cut](assets/bloodstack-2x.mp4) or the [17-second cut](assets/bloodstack.mp4).
 Both end with a three-second invitation to [bloodstack.dev](https://bloodstack.dev/).
 
-The [daily snapshot](assets/bloodstack-commits.json) counts @Kevin-Mok’s 1,552 GitHub commit contributions in Blood Stack during 2026. The red scene ranks Brightwick, Bloodstack and Bond by commits. The dark chart labels each day from December 24–31 once. December 28 peaked at 278 commits. The calendar includes one additional contribution. The organization-filtered GitHub GraphQL contributionsCollection includes private activity visible to the account. Only public repositories appear by name. Public commit search can show a different total.
+The [daily snapshot](assets/bloodstack-commits.json) counts @Kevin-Mok’s 1,552 GitHub commit contributions in Blood Stack during 2026. The red scene names the organization and ranks Brightwick, Bloodstack and Bond by commits. The dark chart labels each day from December 24–31 once and adds `+34 NEW REPOSITORIES`, the public repositories [assets/blood-stack-repos.json](assets/blood-stack-repos.json) records as created in those eight days. December 28 peaked at 278 commits. The calendar includes one additional contribution. The organization-filtered GitHub GraphQL contributionsCollection includes private activity visible to the account. Only public repositories appear by name. Public commit search can show a different total.
 
 To rebuild, run `scripts/render-bloodstack` with the film dependencies above, FFmpeg with librsvg and libx264, and [Bloodstack](https://github.com/blood-stack/bloodstack) checked out at `../bloodstack` for the wordmark. The editable Bloodshot projects are `.blood/stack/beat.json` and `.blood/stack/visit.json`. Use `--dry-run` to validate the timelines without encoding. The script checks both cuts before copying each to `assets/`.
 
@@ -169,6 +184,7 @@ Video export needs a secure context and a browser with WebCodecs H.264 encoding,
 - The poster reflects the API's answer for public contributions, not your local commits; private or hidden activity will not appear.
 - A poster fetches the account's whole public feed, because any date can be chosen; long-lived accounts send a larger response, capped at 524,288 bytes and 8,036 days by Blood.
 - The activity feed counts public commits from the default branches of public repositories. GitHub commit search allows about 10 requests a minute and caps a result set at 1,000 commits, so a wide range may show the first 1,000 and say so.
+- The created-repository count reads public repository creation dates for the owners the feed names, so a private repository never appears in it and an unreadable owner drops out instead of guessing.
 - Cells zoom with the range: up to 140 days use large cells and a compact caption, longer ranges use the 53-week year grid.
 - The four-second loop is silent by design, and export depends on WebCodecs being available.
 - The bundled example is a saved response, so it can differ from the account's current calendar.

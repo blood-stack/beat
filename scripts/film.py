@@ -74,6 +74,7 @@ block('scarlet', 0, 180, 390, [0, 0, 1920, 1080], red)
 
 if stack:
     title('ranking', 'TOP PUBLIC REPOS BY COMMITS', 180, 390, 160, 60, ink)
+    title('org', 'BLOOD-STACK / ORG', 182, 390, 268, 40, ink, 4)
     for i, (repo, count) in enumerate(snapshot['topRepos']):
         title(f'repo{i}', f'{repo:<12}{count:>3}', 186+8*i, 390, 380+220*i,
               136, white if i == 0 else ink, 6+i)
@@ -157,3 +158,49 @@ if stack:
     title('visit', 'Explore bloodstack.dev', 13, 180, 716, 74, ink)
     (root/'visit.json').write_text(json.dumps(dict(version=1, rate='60',
         size=[1920, 1080], media=media, clips=clips), indent=2))
+
+    # Keep the short edit intact. Insert gameplay after the repo ranking.
+    for clip in project['clips']:
+        if clip['at'] >= 390:
+            clip['at'] += 780
+    for clip in clips:
+        clip['at'] += 1620
+        if clip['id'] == 'ground':
+            clip['id'] = clip['src'] = 'outro'
+    media['outro'] = media.pop('ground')
+    project['clips'].extend(clips)
+    project['media'].update(media)
+    clips, media = project['clips'], project['media']
+    project['markers'] = dict(active=0, ranking=180, brightwick=390, bullet=810,
+                              peak=1170, reveal=1380, visit=1620)
+    for game, start, end, commit, feature in [
+        ('brightwick', 390, 810, '4802508', 'Family dance'),
+        ('bullet', 810, 1170, 'c926387', 'Bullet chase + ricochet'),
+    ]:
+        media[game] = game+'.mp4'
+        layer(game, game, 0, start, end)
+        # Let the label clear before the action fills the screen.
+        stop = start+162
+        fade = keys((0, 0), (12, 1), (140, 1), (162, 0))
+        block(game+'Plate', 1, start, stop, [64, 64, 660, 144], '#0A080AE8', opacity=fade)
+        block(game+'Edge', 2, start, stop, [64, 64, 10, 144], red, opacity=fade)
+        for line, text, size, y in [(0, game.upper()+'  /  '+commit, 36, 104),
+                                    (1, feature, 40, 164)]:
+            name = game+str(line)
+            media[name] = dict(type='text', text=text, font='Hack-Bold.ttf', size=size,
+                               color=white if line else '#FF6478')
+            layer(name, name, 3+line, start, stop, [84, y-size, 620, size*2],
+                  opacity=fade, tx=keys((0, -20), (14, 0)))
+    assert max(c['at']+c['duration'] for c in clips) == 1800
+    # Repository creation dates come from the same snapshot the activity page
+    # reads, so the film cannot claim a count the page would disagree with.
+    repos = json.loads(Path('assets/blood-stack-repos.json').read_text())
+    assert repos['owner'] == 'blood-stack'
+    first, last = snapshot['start'], '2026-12-31'
+    created = sum(1 for repo in repos['repos'] if first <= repo['iso'] <= last)
+    assert created == 34, f'{first}..{last} created {created} repositories'
+    media['newRepos'] = dict(type='text', text=f'+{created} NEW REPOSITORIES',
+                             font='Hack-Bold.ttf', size=40, color=red)
+    layer('newRepos', 'newRepos', 4, 1380, 1620, [64, 176-40, 620, 80],
+          opacity=keys((0, 0), (12, 1)), tx=keys((0, -24), (16, 0)))
+    (root/'feature.json').write_text(json.dumps(project, indent=2))

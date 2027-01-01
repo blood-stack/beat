@@ -1,18 +1,21 @@
 // Turn the scraped commit snapshot into the small day/repository bundle the
 // activity page loads. One day costs one object, so the page can paint any
-// range without a commit search request.
+// range without a commit search request. Repository creation dates come from
+// scripts/repo-created.mjs snapshots, so the page can also say how many
+// repositories were created in the selected range.
 //
 // Usage:
 //   node scripts/activity-data.mjs [--input assets/commits-all.json]
-//        [--out web/activity.json] [--check]
+//        [--repos assets/blood-stack-repos.json] [--out web/activity.json] [--check]
 import assert from 'node:assert/strict'
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
+import {existsSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {parseArgs} from 'node:util'
 
 const {values} = parseArgs({
   options: {
     input: {type: 'string', default: 'assets/commits-all.json'},
+    repos: {type: 'string', default: 'assets/blood-stack-repos.json'},
     out: {type: 'string', default: 'web/activity.json'},
     check: {type: 'boolean', default: false},
   },
@@ -59,12 +62,27 @@ const bundle = {
   generated: source.generated || new Date().toISOString(),
   total: days.reduce((sum, day) => sum + day.commits, 0),
   days,
+  created: [],
+}
+
+// Creation dates are optional: without a snapshot the page simply omits the
+// new-repository count instead of guessing one.
+if (values.repos && existsSync(values.repos)) {
+  const snapshot = JSON.parse(readFileSync(values.repos, 'utf8'))
+  assert(snapshot.owner && Array.isArray(snapshot.repos), `${values.repos} needs owner and repos`)
+  for (const repo of snapshot.repos) {
+    assert.match(repo.iso, /^\d{4}-\d{2}-\d{2}$/, `bad creation date for ${repo.name}`)
+    bundle.created.push({repo: `${snapshot.owner}/${repo.name}`, iso: repo.iso})
+  }
+  bundle.created.sort((a, b) => b.iso < a.iso ? -1 : b.iso > a.iso ? 1 : a.repo < b.repo ? -1 : 1)
 }
 
 if (values.check) {
   assert.equal(bundle.total, [...seen].length, 'commit total')
   assert(bundle.days.length > 0, 'bundle needs days')
-  console.log(`PASS activity bundle ${bundle.author}: ${bundle.total} commits over ${bundle.days.length} days`)
+  const names = new Set(bundle.created.map(row => row.repo))
+  assert.equal(names.size, bundle.created.length, 'creation rows repeat a repository')
+  console.log(`PASS activity bundle ${bundle.author}: ${bundle.total} commits over ${bundle.days.length} days, ${bundle.created.length} repository creation dates`)
   process.exit(0)
 }
 

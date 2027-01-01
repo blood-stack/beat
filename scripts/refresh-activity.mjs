@@ -331,6 +331,13 @@ if (!dry) {
     total: items.length,
     items,
   }, null, 1))
+  // Creation dates age like commits do: a new public repository changes the
+  // count the activity page and the film report, so refresh that snapshot too.
+  try {
+    execFileSync(process.execPath, ['scripts/repo-created.mjs'], {stdio: 'inherit'})
+  } catch (error) {
+    log(`repository creation snapshot unchanged: ${String(error.message).split('\n')[0]}`)
+  }
   execFileSync(process.execPath, ['scripts/activity-data.mjs'], {stdio: 'inherit'})
   state.author = author
   state.lastRun = new Date().toISOString()

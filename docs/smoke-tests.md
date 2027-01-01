@@ -10,6 +10,10 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
   **Expected** The feed paints on the next frame with no loading message, repository bars grow into place, and the browser address carries `#NAME/START/END`. A month at either end of the rolling window titles itself with its own year; `Last 365 days` returns to the rolling grid.
 - **Action** Watch the Network panel while changing dates for the bundled account.
   **Expected** No request to `api.github.com/search/commits`; the saved snapshot answers locally.
+- **Action** Open `/beat/` for the bundled account and read the line under the feed title, then pick a single old day.
+  **Expected** The range sentence ends with ` · 34 new in blood-stack` for DEC 2–31, 2026 and drops the suffix for a day with no creation dates. The owner name links to its GitHub profile.
+- **Action** Enter a second public account and watch the Network panel.
+  **Expected** One `api.github.com/orgs/…/repos` or `/users/…/repos` listing per owner named in the feed, sorted by creation, and the same ` · N new in <owner>` suffix. A rate-limited or failed listing leaves the commit sentence unchanged.
 - **Action** Scroll to the feed.
   **Expected** Each day says how many commits and repositories it contains. Repository rows show plain names, a count and a red bar. A wide range says it shows the first 1,000 commits when the API total is larger.
 - **Action** Force a rate limit by loading several ranges quickly.
@@ -90,4 +94,4 @@ Run `NODE_PATH=… node scripts/timeline.cjs URL` to check the slider at 390 and
 ## Bloodstack commit highlight
 
 - **Action** Play both Bloodstack films linked in the README.
-  **Expected** Hack Bold titles show eight active days, 1,548 commits and 278 on December 28. The calendar lights only the last eight dates. The logo and “Explore bloodstack.dev” close both cuts at normal speed.
+  **Expected** Hack Bold titles show eight active days, 1,548 commits and 278 on December 28. The calendar lights only the last eight dates. The red ranking names `BLOOD-STACK / ORG`, and the dark chart adds `+34 NEW REPOSITORIES`. The logo and “Explore bloodstack.dev” close both cuts at normal speed.

@@ -22,6 +22,11 @@ const hostileCommits = JSON.parse(JSON.stringify(fixture))
 hostileCommits.items[0].repository.full_name = hostile
 const commits = JSON.stringify(fixture)
 const hostileBody = JSON.stringify(hostileCommits)
+const repos = JSON.parse(readFileSync('assets/blood-stack-repos.json', 'utf8'))
+const orgRepos = JSON.stringify(repos.repos.map(repo => ({name: repo.name,
+  created_at: repo.iso + 'T00:00:00Z'})))
+const createdBetween = (start, end) => repos.repos
+  .filter(repo => repo.iso >= start && repo.iso <= end).length
 let commitMode = 'ok'
 
 const cors = {
@@ -39,6 +44,11 @@ async function intercept(page) {
         return route.fulfill({status: 404, headers: cors, body: '{"error":"Not Found"}'})
       }
       return route.fulfill({status: 200, headers: cors, body: timeline})
+    }
+    if (url.startsWith('https://api.github.com/orgs/blood-stack/repos')) {
+      assert.match(url, /type=public/, 'repository listing asks for public repos')
+      assert.match(url, /sort=created/, 'repository listing sorts by creation')
+      return route.fulfill({status: 200, headers: cors, body: orgRepos})
     }
     if (url.startsWith('https://api.github.com/search/commits')) {
       assert.match(url, /per_page=100/, 'activity asks for wide pages')
@@ -97,6 +107,10 @@ async function check(browser, width) {
     .includes('saved public commit snapshot'), null, {timeout: 10000})
   assert.ok(await page.locator('#activity .repo').count() > 10, 'snapshot fills the feed')
   assert.match(await text(page, '#range-label'), /DEC 2, 2026 to DEC 31, 2026/)
+  // Creation dates come from the saved repository snapshot, never a request.
+  const created = createdBetween('2026-12-02', '2026-12-31')
+  await page.waitForFunction(wanted => document.querySelector('#range-summary')
+    .textContent.includes(wanted), ` · ${created} new in blood-stack`, {timeout: 20000})
   assert.equal(searches, 0, 'the saved snapshot needs no commit search')
 
   // A heatmap day selects that day and pushes one history entry.
@@ -135,6 +149,12 @@ async function check(browser, width) {
   await page.waitForFunction(() => /public commits in/.test(
     document.querySelector('#range-summary').textContent), null, {timeout: 20000})
   assert.ok(searches > 0, 'an unknown account still searches commits')
+  // The live path asks the organization once for its creation dates.
+  const asked = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.startsWith('https://api.github.com/orgs/')).length)
+  assert.ok(asked > 0, 'a live feed asks the owner for repository creation dates')
+  await page.waitForFunction(wanted => document.querySelector('#range-summary')
+    .textContent.includes(wanted), ` · ${created} new in blood-stack`, {timeout: 20000})
 
   // A rate-limited search states the wait instead of retrying.
   commitMode = 'limit'

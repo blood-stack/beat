@@ -3,6 +3,20 @@
 All notable changes to Beat. Versions follow the released site generation, not
 the Blood compiler version.
 
+## 0.6.1 — 2027-01-01
+
+- Report how many public repositories were created inside a selected range on
+  `/beat/`: the range summary gains ` · N new in <owner>`, counted from
+  `assets/blood-stack-repos.json` for the bundled account and from one GitHub
+  repository listing per owner for a live account. A failed listing drops the
+  count rather than guessing.
+- Add `scripts/repo-created.mjs` to snapshot an owner's creation dates, with
+  `--check`, `--window`, `--expect` and `--dry-run`, and refresh it from the
+  15-minute activity timer.
+- Add `+34 NEW REPOSITORIES` and a `BLOOD-STACK / ORG` line to the 30-second
+  Bloodstack cut, asserted against the same creation snapshot so the film and
+  page cannot disagree.
+
 ## 0.6.0 — 2027-01-01
 
 - Add `/beat/?embed`, the calendar without the page frame: no header, form,
