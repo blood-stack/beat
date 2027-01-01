@@ -86,6 +86,19 @@ commits only those paths when their bytes change, and pushes them for deployment
 Inspect the timer with `systemctl --user list-timers beat-activity.timer` and
 `journalctl --user -u beat-activity.service`.
 
+## Logo
+
+`web/beat.svg` is the shipped mark: five columns of square blocks on a near-black rounded tile, heights 3, 4, 2, 5, 3, each row fading from `#ff667c` at the top to `#78121c` at the bottom. The same file is the favicon and the header icon. The header wordmark is real text with the reference gradient (`#8a1226` through `#ff344d` to white) painted by `background-clip: text` in `web/style.css`, so it stays selectable and readable by screen readers.
+
+Chosen from Gemini variant 01, "heatmap fade, red to white", against the four directions in [docs/logo-prototypes](docs/logo-prototypes/README.md). The reference art is `assets/beat-logo-gemini.webp`; the proof strip at 256/64/32/16 px and the header lockup is `docs/logo-prototypes/applied.png`, rendered from `web/beat.svg` through `docs/logo-prototypes/applied-sheet.html`:
+
+```sh
+google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
+  --force-device-scale-factor=2 --window-size=900,600 \
+  --screenshot=docs/logo-prototypes/applied.png \
+  "file://$PWD/docs/logo-prototypes/applied-sheet.html"
+```
+
 ## Font and sample assets
 
 [Hack Bold](web/LICENSE-Hack.md) and its precomputed atlas ship with the app. To rebuild the atlas, install Pillow, fontTools and Brotli and run `python3 scripts/atlas.py`. After an intentional rendering change, rebuild WASM and run `node scripts/verify.mjs --example` to update the sample — review the image before publishing. Rebuild the sample movie after the PNG with `node scripts/movie.mjs` and FFmpeg with libx264; the browser check uses ffprobe.

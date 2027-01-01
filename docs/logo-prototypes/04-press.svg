@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat prototype 4, Press: thick ink equalizer bars with one gold accent on a cream letterpress tile and a black display Beat wordmark">
+  <rect width="512" height="512" rx="96" fill="#f4ece0"/>
+  <g fill="#191a1f">
+    <rect x="88" y="96" width="44" height="156"/>
+    <rect x="160" y="48" width="44" height="204"/>
+    <rect x="232" y="140" width="44" height="112"/>
+    <rect x="376" y="164" width="44" height="88"/>
+  </g>
+  <rect x="304" y="84" width="44" height="168" fill="#d9a441"/>
+  <rect x="88" y="252" width="332" height="4" fill="#191a1f" opacity="0.55"/>
+  <text x="256" y="374" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-weight="900" font-size="108" letter-spacing="-3" fill="#191a1f">Beat</text>
+  <circle cx="256" cy="414" r="5" fill="#d9a441"/>
+</svg>

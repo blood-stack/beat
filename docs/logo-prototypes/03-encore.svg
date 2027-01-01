@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat prototype 3, Encore: mint and gold square pixel blocks in a crescendo staircase with a rounded Beat wordmark on a dark green-black tile">
+  <defs>
+    <linearGradient id="encore" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2ee6a8"/>
+      <stop offset="1" stop-color="#ffcf5c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#0b1512"/>
+  <g fill="url(#encore)">
+    <rect x="88" y="132" width="40" height="120"/>
+    <rect x="88" y="88" width="40" height="40" opacity="0.35"/>
+    <rect x="160" y="88" width="40" height="164"/>
+    <rect x="160" y="44" width="40" height="40" opacity="0.35"/>
+    <rect x="232" y="176" width="40" height="76"/>
+    <rect x="304" y="44" width="40" height="208"/>
+    <rect x="376" y="160" width="40" height="92"/>
+    <rect x="376" y="116" width="40" height="40" opacity="0.35"/>
+  </g>
+  <text x="256" y="374" text-anchor="middle" font-family="Comfortaa, Inter Display, sans-serif" font-weight="700" font-size="104" letter-spacing="1" fill="#eafff5">Beat</text>
+</svg>

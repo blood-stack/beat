@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat prototype 2, Spectrum: five rounded equalizer bars in red, orange, gold, mint and blue on a deep charcoal tile with a tight black Beat wordmark">
+  <rect width="512" height="512" rx="96" fill="#12121a"/>
+  <g>
+    <rect x="88" y="100" width="48" height="152" rx="24" fill="#ff344d"/>
+    <rect x="160" y="36" width="48" height="216" rx="24" fill="#ff7a3d"/>
+    <rect x="232" y="128" width="48" height="124" rx="24" fill="#ffb703"/>
+    <rect x="304" y="72" width="48" height="180" rx="24" fill="#3ddc97"/>
+    <rect x="376" y="152" width="48" height="100" rx="24" fill="#5aa9ff"/>
+  </g>
+  <text x="256" y="376" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-weight="900" font-size="106" letter-spacing="-3" fill="#ffffff">Beat</text>
+</svg>

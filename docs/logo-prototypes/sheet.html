@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Beat logo prototypes</title>
+<style>
+  :root{--bg:#08090c;--panel:#101117;--line:#23252e;--text:#f2f4f8;--mute:#8b8f9c;--red:#ff344d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Inter",system-ui,sans-serif}
+  .wrap{width:1600px;padding:48px 64px 44px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:28px}
+  h1{font-family:"Inter Display",Inter,sans-serif;font-weight:900;font-size:38px;letter-spacing:-1.5px;margin:0}
+  header p{color:var(--mute);margin:0;max-width:560px;text-align:right}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}
+  .main{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:22px;align-items:start}
+  .lockup img{width:236px;height:236px;border-radius:14px;display:block}
+  .meta{min-width:0}
+  .title{display:flex;align-items:baseline;gap:9px;margin-bottom:5px}
+  .num{font:700 12px/1 "Inter";color:var(--red);letter-spacing:1px}
+  h2{font-family:"Inter Display",Inter,sans-serif;font-weight:800;font-size:19px;letter-spacing:-0.4px;margin:0}
+  .desc{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+  .swatch{display:flex;gap:6px;margin-bottom:12px}
+  .swatch i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.16)}
+  .spec{display:flex;gap:10px;font-size:10.5px;color:var(--mute);flex-wrap:wrap}
+  .spec span{background:#171922;border:1px solid var(--line);border-radius:20px;padding:3px 9px}
+  .sizes{display:flex;align-items:flex-end;gap:18px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .sizes figcaption{font:500 9.5px/1 "Inter";color:var(--mute);letter-spacing:.5px}
+  .crop{position:relative;overflow:hidden;border-radius:calc(var(--n) * 0.18px);flex:none;width:calc(var(--n) * 1px);height:calc(var(--n) * 1px)}
+  .crop img{position:absolute;width:calc(var(--n) * 1.391px);left:calc(var(--n) * -0.196px);top:calc(var(--n) * -0.106px);display:block}
+  .tabs{display:flex;flex-direction:column;gap:5px;margin-left:auto;width:250px;min-width:0}
+  .tab{display:flex;align-items:center;gap:7px;background:#20222b;border-radius:8px 8px 0 0;padding:6px 9px;min-width:0}
+  .tabicon{flex:none;border-radius:3px;display:block}
+  .thumb{display:block;border-radius:calc(var(--r,6px));background:#0d1117}
+  .tab span{font-size:10.5px;color:#dfe3ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urlbar{background:#2a2d37;border-radius:0 0 8px 8px;height:14px;margin-bottom:4px}
+  footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Beat · four logo prototypes</h1>
+    <p>Equalizer marks, uneven bar heights, four colour directions, wordmark attached. Every one is tested at 16&nbsp;px.</p>
+  </header>
+  <div class="grid">
+
+    <div class="card">
+      <div class="main">
+        <div class="lockup"><img src="01-pulse.svg" alt=""></div>
+        <div class="meta">
+          <div class="title"><span class="num">01</span><h2>Pulse</h2></div>
+          <p class="desc">The shipped mark rebuilt: five rounded bars, blood red, flat. Control direction for judging the rest.</p>
+          <div class="swatch"><i style="background:#ff344d"></i><i style="background:#0d1117"></i><i style="background:#ffffff"></i></div>
+          <div class="spec"><span>Comfortaa 700</span><span>+1 track</span><span>dark tile</span></div>
+        </div>
+      </div>
+      <div class="sizes">
+        <figure><img src="icon-01-pulse.svg" width="64" height="64" class="thumb"><figcaption>64</figcaption></figure>
+        <figure><img src="icon-01-pulse.svg" width="32" height="32" class="thumb"><figcaption>32</figcaption></figure>
+        <figure><img src="icon-01-pulse.svg" width="16" height="16" class="thumb"><figcaption>16</figcaption></figure>
+        <div class="tabs"><div class="tab"><img src="icon-01-pulse.svg" width="16" height="16" class="tabicon"><span>Beat · contribution activity</span></div><div class="urlbar"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="main">
+        <div class="lockup"><img src="02-spectrum.svg" alt=""></div>
+        <div class="meta">
+          <div class="title"><span class="num">02</span><h2>Spectrum</h2></div>
+          <p class="desc">Same silhouette, five hues left to right: red, orange, gold, mint, blue. Tight black display wordmark.</p>
+          <div class="swatch"><i style="background:#ff344d"></i><i style="background:#ff7a3d"></i><i style="background:#ffb703"></i><i style="background:#3ddc97"></i><i style="background:#5aa9ff"></i></div>
+          <div class="spec"><span>Inter Display 900</span><span>-3 track</span><span>charcoal tile</span></div>
+        </div>
+      </div>
+      <div class="sizes">
+        <figure><img src="icon-02-spectrum.svg" width="64" height="64" class="thumb"><figcaption>64</figcaption></figure>
+        <figure><img src="icon-02-spectrum.svg" width="32" height="32" class="thumb"><figcaption>32</figcaption></figure>
+        <figure><img src="icon-02-spectrum.svg" width="16" height="16" class="thumb"><figcaption>16</figcaption></figure>
+        <div class="tabs"><div class="tab"><img src="icon-02-spectrum.svg" width="16" height="16" class="tabicon"><span>Beat · contribution activity</span></div><div class="urlbar"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="main">
+        <div class="lockup"><img src="03-encore.svg" alt=""></div>
+        <div class="meta">
+          <div class="title"><span class="num">03</span><h2>Encore</h2></div>
+          <p class="desc">Pixel blocks kept from the original, rearranged as a crescendo, mint rising into gold.</p>
+          <div class="swatch"><i style="background:#2ee6a8"></i><i style="background:#ffcf5c"></i><i style="background:#0b1512"></i><i style="background:#eafff5"></i></div>
+          <div class="spec"><span>Comfortaa 700</span><span>gradient</span><span>green-black tile</span></div>
+        </div>
+      </div>
+      <div class="sizes">
+        <figure><img src="icon-03-encore.svg" width="64" height="64" class="thumb"><figcaption>64</figcaption></figure>
+        <figure><img src="icon-03-encore.svg" width="32" height="32" class="thumb"><figcaption>32</figcaption></figure>
+        <figure><img src="icon-03-encore.svg" width="16" height="16" class="thumb"><figcaption>16</figcaption></figure>
+        <div class="tabs"><div class="tab"><img src="icon-03-encore.svg" width="16" height="16" class="tabicon"><span>Beat · contribution activity</span></div><div class="urlbar"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="main">
+        <div class="lockup"><img src="04-press.svg" alt=""></div>
+        <div class="meta">
+          <div class="title"><span class="num">04</span><h2>Press</h2></div>
+          <p class="desc">Letterpress inversion: cream stock, ink bars, a single gold bar, bass-line rule underneath.</p>
+          <div class="swatch"><i style="background:#f4ece0"></i><i style="background:#191a1f"></i><i style="background:#d9a441"></i></div>
+          <div class="spec"><span>Inter Display 900</span><span>-3 track</span><span>cream tile</span></div>
+        </div>
+      </div>
+      <div class="sizes">
+        <figure><img src="icon-04-press.svg" width="64" height="64" class="thumb"><figcaption>64</figcaption></figure>
+        <figure><img src="icon-04-press.svg" width="32" height="32" class="thumb"><figcaption>32</figcaption></figure>
+        <figure><img src="icon-04-press.svg" width="16" height="16" class="thumb"><figcaption>16</figcaption></figure>
+        <div class="tabs"><div class="tab"><img src="icon-04-press.svg" width="16" height="16" class="tabicon"><span>Beat · contribution activity</span></div><div class="urlbar"></div></div>
+      </div>
+    </div>
+
+  </div>
+  <footer>
+    <span>Rendered at 1600 px · SVG masters in this folder, one per direction</span>
+    <span>Wordmarks use Comfortaa and Inter Display as installed stand-ins for the display faces in the Gemini prompt</span>
+  </footer>
+</div>
+</html>

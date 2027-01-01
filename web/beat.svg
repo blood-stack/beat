@@ -1,3 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="#ff344d">
-  <path d="M0 18h6v6H0zM9 10h6v6H9zm0 8h6v6H9zm0 8h6v6H9zM18 2h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zM27 10h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zM36 18h6v6h-6z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat equalizer mark: five columns of square blocks, bar heights 3, 4, 2, 5, 3, fading from pink at the top to deep red">
+  <rect x="2" y="2" width="508" height="508" rx="120" fill="#0b0c11" stroke="#2c2b31" stroke-width="4"/>
+  <g shape-rendering="crispEdges">
+    <rect x="378" y="74" width="61" height="61" fill="#ff667c"/>
+    <rect x="150" y="150" width="61" height="61" fill="#fe4d66"/>
+    <rect x="302" y="150" width="61" height="61" fill="#fe4d66"/>
+    <rect x="74" y="226" width="61" height="61" fill="#fe2c4c"/>
+    <rect x="150" y="226" width="61" height="61" fill="#fe2c4c"/>
+    <rect x="302" y="226" width="61" height="61" fill="#fe2c4c"/>
+    <rect x="378" y="226" width="61" height="61" fill="#fe2c4c"/>
+    <rect x="74" y="302" width="61" height="61" fill="#c61429"/>
+    <rect x="150" y="302" width="61" height="61" fill="#c61429"/>
+    <rect x="226" y="302" width="61" height="61" fill="#c61429"/>
+    <rect x="302" y="302" width="61" height="61" fill="#c61429"/>
+    <rect x="378" y="302" width="61" height="61" fill="#c61429"/>
+    <rect x="74" y="378" width="61" height="61" fill="#78121c"/>
+    <rect x="150" y="378" width="61" height="61" fill="#78121c"/>
+    <rect x="226" y="378" width="61" height="61" fill="#78121c"/>
+    <rect x="302" y="378" width="61" height="61" fill="#78121c"/>
+    <rect x="378" y="378" width="61" height="61" fill="#78121c"/>
+  </g>
 </svg>

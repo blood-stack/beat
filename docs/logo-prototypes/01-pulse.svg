@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat prototype 1, Pulse: five rounded blood-red equalizer bars and a soft rounded Beat wordmark on near-black">
+  <rect width="512" height="512" rx="96" fill="#0d1117"/>
+  <g fill="#ff344d">
+    <rect x="88" y="84" width="48" height="168" rx="24"/>
+    <rect x="160" y="44" width="48" height="208" rx="24"/>
+    <rect x="232" y="132" width="48" height="120" rx="24"/>
+    <rect x="304" y="76" width="48" height="176" rx="24"/>
+    <rect x="376" y="156" width="48" height="96" rx="24"/>
+  </g>
+  <text x="256" y="366" text-anchor="middle" font-family="Comfortaa, Inter Display, sans-serif" font-weight="700" font-size="104" letter-spacing="1" fill="#ffffff">Beat</text>
+</svg>

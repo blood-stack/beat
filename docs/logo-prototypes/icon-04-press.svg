@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat prototype 4 favicon: black ink equalizer bars with one gold bar on cream">
+  <rect width="512" height="512" rx="112" fill="#f4ece0"/>
+  <g fill="#191a1f">
+    <rect x="63" y="180" width="50" height="200"/>
+    <rect x="147" y="120" width="50" height="260"/>
+    <rect x="231" y="236" width="50" height="144"/>
+    <rect x="399" y="266" width="50" height="114"/>
+  </g>
+  <rect x="315" y="164" width="50" height="216" fill="#d9a441"/>
+</svg>
