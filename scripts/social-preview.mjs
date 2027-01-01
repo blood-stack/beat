@@ -30,9 +30,10 @@ const server = createServer(async (req, res) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done))
 const browser = await chromium.launch({ channel: 'chrome' })
 
-// The hero is the real page from its header through the legend, 1280 x 480.
-const HERO = 468
-const page = await browser.newPage({ viewport: { width: 1280, height: HERO } })
+// The hero is the real page from its header through the legend. It is measured
+// rather than guessed: the 2.5x lockup moved the calendar down, so the cut must
+// land after the legend and before the 30/90/year buttons.
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 await page.goto(`http://127.0.0.1:${server.address().port}/`)
 await page.waitForFunction(() => document.querySelectorAll('#grid > *').length > 50, null, { timeout: 30000 })
 await page.waitForFunction(() => (document.querySelector('#summary')?.textContent ?? '').includes('contributions'), null, { timeout: 30000 })
@@ -40,8 +41,14 @@ await page.evaluate(async () => {
   await document.fonts.ready
 })
 // The 30/90/year buttons sit below the hero; a sliver of them would look broken.
-const legendBottom = await page.evaluate(() => document.querySelector('#legend').getBoundingClientRect().bottom)
-if (legendBottom > HERO - 6) throw new Error(`Legend ends at ${legendBottom}, past the ${HERO} px hero`)
+const bounds = await page.evaluate(() => {
+  const legend = document.querySelector('#legend').getBoundingClientRect().bottom
+  const controls = document.querySelector('.controls').getBoundingClientRect().top
+  return { legend, controls }
+})
+const HERO = Math.round(Math.min(bounds.legend + 10, bounds.controls - 2))
+if (HERO < bounds.legend + 2) throw new Error(`Legend ends at ${bounds.legend}; controls start at ${bounds.controls}: no clean cut`)
+if (640 - HERO < 96) throw new Error(`Hero ${HERO} leaves only ${640 - HERO} px for the caption band`)
 await page.waitForTimeout(1200)
 const shot = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1280, height: HERO } })
 const summary = (await page.locator('#summary').textContent()).trim()
@@ -56,13 +63,13 @@ await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
 body { margin: 0; background: var(--ground); color: var(--body); font: 700 16px/1.5 Hack, monospace }
 header { height: ${HERO}px; overflow: hidden }
 header img { display: block; width: 1280px; height: ${HERO}px }
-footer { height: ${640 - HERO}px; border-top: 1px solid var(--rule); padding: 20px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 40px; min-width: 0 }
+footer { height: ${640 - HERO}px; border-top: 1px solid var(--rule); padding: 14px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 40px; min-width: 0 }
 footer p { margin: 0; min-width: 0 }
 .kicker { font-size: 13px; line-height: 1.2; text-transform: uppercase; letter-spacing: .06em; color: var(--ink) }
 .kicker b { color: var(--red-text) }
-.pitch { font-size: 25px; line-height: 1.3; color: var(--ink); margin-top: 6px !important; white-space: nowrap }
+.pitch { font-size: 24px; line-height: 1.3; color: var(--ink); margin-top: 4px !important; white-space: nowrap }
 .pitch em { font-style: normal; color: var(--red-text) }
-.note { margin-top: 6px !important; font-size: 14px; line-height: 1.35; color: var(--body); white-space: nowrap }
+.note { margin-top: 4px !important; font-size: 14px; line-height: 1.35; color: var(--body); white-space: nowrap }
 .urls { text-align: right; font-size: 13.5px; line-height: 1.8; color: var(--body); letter-spacing: .01em; white-space: nowrap }
 .urls p + p { font-size: 19px; line-height: 1.5; color: var(--red-text) }
 </style></head><body>

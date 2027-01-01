@@ -75,3 +75,17 @@ The delivered files `assets/beat-app-icon.jpeg` and
 Evidence: rendered at 2852 × 1000, traced letters match the reference at IoU
 0.973–0.988 against the source crop; headers at 390/1280 px show a 121 × 42
 image with page overflow 0; `pnpm test` green.
+
+## Revision 3 — bigger lockup, named account, 2027-01-01
+
+- [x] Header lockup 42 → 105 px (2.5x); `header` wraps and keeps a 16/24 gap.
+- [x] Activity summary names the account (`@Kevin-Mok · …`) from `state.name`,
+      and follows a different handle once one loads.
+- [x] Checks updated: `scripts/activity.cjs` expects the prefixed summary; the
+      smoke test records the 105 px lockup and the named summary.
+- [x] `scripts/social-preview.mjs` measures the hero cut from the legend and
+      refuses to slice the range controls; card stays 1280 × 640.
+
+Evidence: activity check passes at 390 and 1280 (`@octocat · 5,691 …` after the
+account switch); headers at 390/768/1280 report overflow 0 and a 302 × 105
+lockup; card bytes 90,933 under 1 MB.

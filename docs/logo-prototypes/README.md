@@ -20,7 +20,7 @@ header icon) and `web/beat-lockup.svg` (header lockup on all three pages).
   path data by `scripts/trace-wordmark.py`, filled with one horizontal
   gradient `#8e0b21` → `#c6152f` → `#fe3451` → `#fd8f9e` → `#f5efeb`.
 - Lockup viewBox `0 0 287.2 100`: icon 0–100, wordmark 125.7–285.1, right
-  padding 2.1.
+  padding 2.1. The header renders it at 105 px tall, 2.5x the earlier 42 px.
 
 `applied.png` shows the shipped icon at 256/64/32/16 px and both lockup sizes.
 Regenerate it from `applied-sheet.html`:

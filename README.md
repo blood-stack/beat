@@ -97,7 +97,8 @@ Two SVGs carry the brand, both measured from the delivered art
   with a `#2d2f3b` border and a 100 px radius.
 - `web/beat-lockup.svg` is the header lockup: the same icon plus the octagonal
   `Beat` wordmark as traced paths on a `#8e0b21` → `#f5efeb` horizontal
-  gradient. The header is one image at 42 px tall, and its alt text is `Beat`.
+  gradient. The header is one image at 105 px tall (2.5x the original 42 px
+  mark, wrapping under the nav on phones), and its alt text is `Beat`.
 
 The wordmark is traced from the reference JPEG by `scripts/trace-wordmark.py`
 (eight contours: four letters and four counters), which keeps the delivered letter

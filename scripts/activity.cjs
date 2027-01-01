@@ -83,7 +83,7 @@ async function check(browser, width) {
   // The bundled Kevin-Mok snapshot opens on the latest year and 30 days.
   await page.goto(root)
   await wait(page, '#summary',
-    '5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+    '@Kevin-Mok · 5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
   assert.equal(await page.locator('#grid .cell').count(), 365)
   assert.equal(await page.locator('#grid .month').count(), 12)
   assert.equal(await page.locator('#year option').count(), 10)
@@ -117,7 +117,7 @@ async function check(browser, width) {
   // Changing the year repaints the calendar and selects that year's last days.
   await page.locator('#year').selectOption('2018')
   await wait(page, '#summary',
-    '1,056 contributions in 2018 · 155 active days · busiest DEC 3, 2018 with 68')
+    '@Kevin-Mok · 1,056 contributions in 2018 · 155 active days · busiest DEC 3, 2018 with 68')
   assert.equal(await page.locator('#start').inputValue(), '2018-12-02')
   assert.equal(await page.locator('#end').inputValue(), '2018-12-31')
 
@@ -170,7 +170,7 @@ async function capture(browser) {
   await intercept(page)
   await page.goto(root)
   await wait(page, '#summary',
-    '5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
+    '@Kevin-Mok · 5,691 contributions in 2026 · 267 active days · busiest DEC 28, 2026 with 344')
   await page.waitForFunction(() => document.querySelectorAll('#activity .repo').length > 0,
     null, {timeout: 30000})
   mkdirSync('web', {recursive: true})

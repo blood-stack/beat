@@ -3,6 +3,19 @@
 All notable changes to Beat. Versions follow the released site generation, not
 the Blood compiler version.
 
+## 0.4.0 — 2027-01-01
+
+- Render the header lockup at 105 px, 2.5x the previous 42 px, and let the
+  header wrap so the nav drops below the mark on phones.
+- Name the account in the activity summary: `@Kevin-Mok · 5,923 contributions
+  in 2026 · …`, so the calendar on screen states whose data it shows; another
+  account reads its own handle.
+- Match the checks and docs to the new summary text, and measure the social
+  card's hero cut from the legend instead of a fixed 468 px so the taller
+  header no longer slices the range buttons.
+- Refresh `web/activity.png`, `assets/social-preview.png` and
+  `docs/logo-prototypes/applied.png`.
+
 ## 0.3.0 — 2027-01-01
 
 - Rebuild `web/beat.svg` from the delivered app icon: 60 px blocks with 15 px

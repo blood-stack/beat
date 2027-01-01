@@ -5,7 +5,7 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
 ## Contribution activity
 
 - **Action** Open `/beat/` at 390, 768, 1280 and 1440 pixels wide.
-  **Expected** The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
+  **Expected** The 105 px Beat lockup sits over the nav (the nav wraps below it at 390 pixels) and the summary names the account: `@Kevin-Mok · 5,691 contributions...`. The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
 - **Action** Click a calendar day, a month label, a different year and a typed From/To date.
   **Expected** The feed paints on the next frame with no loading message, repository bars grow into place, and the browser address carries `#NAME/START/END`.
 - **Action** Watch the Network panel while changing dates for the bundled account.
