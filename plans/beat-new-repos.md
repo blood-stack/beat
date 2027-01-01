@@ -67,3 +67,16 @@ range. Both read the same snapshot so the numbers cannot disagree.
   gained text; `scripts/check-preview.mjs` guards the deployed bytes.
 - The gameplay segments were not re-rendered here; their capture pipeline is
   unchanged by this task.
+
+## Delivery
+
+`2f179b6` pushed to `github.com:blood-stack/beat` main. `scripts/publish.mjs`
+copied 32 release files into the bloodstack checkout, whose beat paths alone
+were committed there as `4fa5952` and pushed; Vercel served the new
+`activity.js` on the first check.
+
+- `node scripts/check-preview.mjs` -> `PASS https://bloodstack.dev/beat/ serves
+  web/activity.png (77965 bytes)` and the 1280 x 640 card is 93,027 bytes.
+- Live `/beat/` in Chrome at 1280 x 900 rendered
+  `3,115 public commits in 44 repositories · 36 new in blood-stack`, so the
+  count works from the published bundle as well as the fixtures.
