@@ -131,7 +131,7 @@ Measured facts and earlier contracts live in [timeline.md](timeline.md) and
 - [x] `docs/smoke-tests.md`: add activity and poster range rows.
 - [x] `plans/timeline.md`: mark host/release checkboxes honestly and point to
       this plan.
-- [ ] Publish with `node scripts/publish.mjs`, commit and push
+- [x] Publish with `node scripts/publish.mjs`, commit and push
       `../bloodstack` for `plans/prototype/beat`, update the Bloodstack entry
       copy/image, verify `node scripts/publish.mjs --verify`, and run
       `blink https://bloodstack.dev/beat/ --all --audit`.
@@ -149,8 +149,14 @@ Measured facts and earlier contracts live in [timeline.md](timeline.md) and
   for the range poster.
 - The range poster was reviewed at 369 days, 90 days and 30 days; the short
   ranges keep the caption clear of the calendar.
-- `node scripts/publish.mjs --verify` and the Blink audit run in the final
-  publish step.
+- `node scripts/publish.mjs --verify` printed
+  `✅ https://bloodstack.dev/beat/ matches all 30 release files`.
+- Blink printed the live Beat activity card at 1200 × 630, 68,494 bytes, with
+  title, site, description, image, favicon, canonical and card fields resolved.
+- The live activity page loaded 365 cells, 10 years, 2,668 public commits in 33
+  repositories for the default range before its 600-commit cap; the live poster
+  rendered @Kevin-Mok, 3,011 contributions for DEC 1–31, 2026 and exposed the
+  MP4 download. A 390 px live load reported no horizontal overflow.
 
 ## Verification
 

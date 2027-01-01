@@ -386,7 +386,7 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
 
 ### site-entry (ask user: this publishes)
 
-- [ ] **Goal:** https://bloodstack.dev/beat/ serves the timeline.
+- [x] **Goal:** https://bloodstack.dev/beat/ serves the timeline.
 - **Launch value:** `card=site-entry`. Run it in `~/coding/blood/bloodstack` only after Kevin approves.
 - **Files:** `plans/prototype/index.html` (Beat entry only), `README.md` (Beat rows only),
   `plans/prototype-checks/beat.test.mjs`, and `plans/prototype/beat/` through the publish script.
@@ -395,6 +395,10 @@ node -e "const f=require('fs'),p=f.readFileSync('scripts/publish.mjs','utf8');fo
   second link to `/beat/poster.html`, and use `beat/timeline.png` as its image. Keep the project order.
   The orchestrator commits, rebases and pushes, then waits for Vercel.
 - **RED:** extend `beat.test.mjs` to require `poster.html` and `timeline.js`; it fails before the copy.
+- **Evidence (2027-01-01):** the site now serves the activity page at `/beat/`,
+  the slider at `/beat/timeline.html` and the poster at `/beat/poster.html`.
+  `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs`
+  passed 3 of 3, and `node scripts/publish.mjs --verify` matched all 30 files.
 - **Done-check:** `node --test plans/prototype-checks/beat.test.mjs plans/prototype-checks/inventory.test.mjs` exits 0.
   After deployment, `node scripts/publish.mjs --verify` in Beat prints `matches all 30 release files`, and
   `~/coding/blood/blink/target/blink https://bloodstack.dev/beat/ --all --audit` shows the new image.
