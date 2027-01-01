@@ -6,8 +6,10 @@ Open the printed preview address in Chrome. Run these checks again on the deploy
 
 - **Action** Open `/beat/` at 390, 768, 1280 and 1440 pixels wide.
   **Expected** The black-and-red calendar fills its card; at 390 pixels the year stacks as two half-year grids with no horizontal scroll, the year picker lists every public year, and the initial sample reads 5,691 contributions in 2026.
-- **Action** Click a calendar day, a month label and a different year.
-  **Expected** The date inputs and selected cells follow each click, the browser address carries `#NAME/START/END`, and the heading reads the new range.
+- **Action** Click a calendar day, a month label, a different year and a typed From/To date.
+  **Expected** The feed paints on the next frame with no loading message, repository bars grow into place, and the browser address carries `#NAME/START/END`.
+- **Action** Watch the Network panel while changing dates for the bundled account.
+  **Expected** No request to `api.github.com/search/commits`; the saved snapshot answers locally.
 - **Action** Scroll to the feed.
   **Expected** Each day says how many commits and repositories it contains. Repository rows show plain names, a count and a red bar. A wide range says it shows the first 1,000 commits when the API total is larger.
 - **Action** Force a rate limit by loading several ranges quickly.
@@ -50,6 +52,15 @@ preview/download equality.
   **Expected** All 840 frames decode at 1920 × 1080, 60 fps. Check the three cuts and the final poster hold.
 - **Action** Play the 7-second 2× example, check the 14-second original download and copy the prompt after generating two different posters.
   **Expected** Each copy includes the corresponding handle. If clipboard access is blocked, the text is selected for manual copying. Only GET requests are needed.
+
+## Snapshot refresh
+
+- **Action** Run `node scripts/activity-data.mjs --check`.
+  **Expected** It prints the author, commit total and day count.
+- **Action** Run `systemctl --user list-timers beat-activity.timer` and `systemctl --user start beat-activity.service`, then read `journalctl --user -u beat-activity.service -n 20`.
+  **Expected** The timer is active every 15 minutes and the service finishes with the refreshed commit and day totals.
+- **Action** Change a local repository with a commit, then start the service again.
+  **Expected** The new local commit appears in `web/activity.json` and the Bloodstack data commit follows.
 
 ## Timeline
 

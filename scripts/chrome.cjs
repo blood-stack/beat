@@ -12,9 +12,16 @@ async function check(browser) {
   // The contribution API answer comes from the saved public response, so this
   // check does not depend on network or on any account's current activity.
   const fixture = readFileSync('assets/kevin-mok.json','utf8')
-  await page.route(url => url.href.startsWith('https://github-contributions-api.jogruber.de/'),
-    route => route.fulfill({status:200, headers:{'access-control-allow-origin':'*',
-      'content-type':'application/json'}, body:fixture}))
+  const timeline = readFileSync('assets/timeline-test.json','utf8')
+  await page.route(url => url.href.startsWith('https://github-contributions-api.jogruber.de/')
+      || url.pathname.endsWith('/timeline.json'),
+    route => {
+      if (route.request().url().endsWith('/timeline.json')) {
+        return route.fulfill({status:200, headers:{'content-type':'application/json'}, body:timeline})
+      }
+      return route.fulfill({status:200, headers:{'access-control-allow-origin':'*',
+        'content-type':'application/json'}, body:fixture})
+    })
   const url = new URL('poster.html', process.argv[2])
   const response = await page.goto(url.href)
   assert.equal(response.status(),200)
@@ -50,7 +57,7 @@ async function check(browser) {
   await page.locator('form button').click()
   await page.waitForFunction(() => document.querySelector('#poster').alt.includes('DEC 1, 2026 - DEC 31, 2026'),
     null, {timeout:60000})
-  assert.equal(await poster.getAttribute('alt'),'@Kevin-Mok · 2,750 contributions · DEC 1, 2026 - DEC 31, 2026')
+  assert.equal(await poster.getAttribute('alt'),'@Kevin-Mok · 2,779 contributions · DEC 1, 2026 - DEC 31, 2026')
   await poster.evaluate(image => image.decode())
   for (const [width,name] of [[390,'Kevin-Mok'],[1280,'octocat']]) {
     await page.setViewportSize({width,height:844})

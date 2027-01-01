@@ -39,7 +39,7 @@ const invalid = json(view, wasm.timeline_open(name, write(name, '../invalid', 25
 assert.equal(invalid.url, '')
 assert.equal(invalid.message, 'Enter a valid GitHub username.')
 
-const feed = readFileSync('assets/timeline.json')
+const feed = readFileSync('assets/timeline-test.json')
 const loaded = json(view, wasm.timeline_load(body, write(body, feed, 4194304), 200, today, days, view))
 assert.equal(loaded.message, '')
 assert.equal(loaded.days, 3604)

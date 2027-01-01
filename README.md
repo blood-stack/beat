@@ -55,7 +55,28 @@ pnpm test
 
 With Python 3 and Pillow installed, this checks and lints Blood, runs sibling tests, builds WASM, decodes both a two-pixel fixture and the real poster, and exercises every timeline and calendar export. See [browser checks](docs/smoke-tests.md) for the interactive, range, download and phone checks. With `playwright-core` on `NODE_PATH`, `node scripts/chrome.cjs URL` drives the poster, `node scripts/activity.cjs URL` the activity page and `node scripts/timeline.cjs URL` the slider.
 
-To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 30 assets against production.
+To publish, run `node scripts/publish.mjs`, which tests and copies the release into the sibling Bloodstack checkout; review and commit the site changes there. After deployment, `node scripts/publish.mjs --verify` compares all 31 assets against production.
+
+## Refresh the activity snapshot
+
+The activity page reads a saved public commit snapshot for the bundled account, so date, month and year changes paint instantly and send no GitHub commit search request. Build it once and refresh it every 15 minutes:
+
+```sh
+node scripts/refresh-activity.mjs --full --no-publish   # first seed
+node scripts/refresh-activity.mjs                       # last two days, then publish data
+scripts/install-activity-timer                          # systemd user timer, every 15 minutes
+```
+
+`refresh-activity.mjs` walks local git history first, then GraphQL
+`commitContributionsByRepository` per quarter and REST commits for windows local
+history does not cover. It resolves every repository through `/repos/{owner}/{repo}`
+and skips private repositories, so only public names reach the bundle. A missing
+token falls back to local git plus the keyless contributions API. The raw
+`assets/commits-all.json` and generated `web/activity.json` are ignored; the timer
+copies `activity.json` and `timeline.json` into the sibling Bloodstack checkout,
+commits only those paths when their bytes change, and pushes them for deployment.
+Inspect the timer with `systemctl --user list-timers beat-activity.timer` and
+`journalctl --user -u beat-activity.service`.
 
 ## Font and sample assets
 
@@ -84,7 +105,7 @@ To rebuild, run `scripts/render-bloodstack` with the film dependencies above, FF
 
 ## Data and privacy
 
-The initial examples use a [saved public response](assets/timeline.json) from December 31, 2026. Opening either interactive page or generating a poster sends the entered username to the [GitHub Contributions API](https://github-contributions-api.jogruber.de/). The activity page and the slider also send the selected date range to [GitHub commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits). Their caches, rate limits and GitHub visibility settings affect the result. Beat uses no access token or storage. Failed requests never substitute the example.
+The saved test fixture is [assets/timeline-test.json](assets/timeline-test.json), frozen at December 31, 2026. The live `/beat/` page reads the generated `activity.json` snapshot for its bundled account, so its date changes send no commit search request. Other accounts send the entered username to the [GitHub Contributions API](https://github-contributions-api.jogruber.de/) and the selected range to [GitHub commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits). Their caches, rate limits and GitHub visibility settings affect the result. The public site needs no access token; the local refresh timer uses the maintainer's token and publishes only public repository names. Failed requests never substitute the example.
 
 Video export needs a secure context and a browser with WebCodecs H.264 encoding, so use the HTTPS site or localhost. A plain HTTP Tailscale address supports the example and PNG export.
 

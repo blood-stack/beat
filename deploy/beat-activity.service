@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh Beat public activity data
+Documentation=https://github.com/blood-stack/beat/blob/main/scripts/refresh-activity.mjs
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/kevin/coding/blood/beat
+Environment=HOME=/home/kevin
+Environment=PATH=/home/kevin/.local/share/fnm/node-versions/v22.15.0/installation/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/kevin/.local/share/fnm/node-versions/v22.15.0/installation/bin/node scripts/refresh-activity.mjs
+TimeoutStartSec=20min
+Nice=10

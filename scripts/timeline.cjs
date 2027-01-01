@@ -13,7 +13,7 @@ if (!argument || argument.startsWith('--')) {
 const root = new URL('timeline.html',argument.endsWith('/') ? argument : argument + '/').href
 const shot = process.argv.includes('--shot')
 
-const contributions = readFileSync('assets/timeline.json', 'utf8')
+const contributions = readFileSync('assets/timeline-test.json', 'utf8')
 const commits = readFileSync('assets/commits.json', 'utf8')
 const hostile = '<img src=x onerror=alert(1)>'
 const hostileCommits = (() => {
@@ -32,6 +32,7 @@ async function intercept(page) {
   commitMode = 'ok'
   await page.route(() => true, route => {
     const url = route.request().url()
+    if (url.endsWith('/timeline.json')) return route.fulfill({status: 200, headers: cors, body: contributions})
     if (url.startsWith('https://github-contributions-api.jogruber.de/v4/')) {
       if (url.includes('no-such-user-xyz')) {
         return route.fulfill({status: 404, headers: cors, body: '{"error":"Not Found"}'})

@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {copyFileSync, mkdirSync, renameSync, rmSync} from 'node:fs'
+import {copyFileSync, existsSync, mkdirSync, renameSync, rmSync} from 'node:fs'
 
 mkdirSync('.blood', {recursive:true})
 const temp = '.blood/beat-' + process.pid + '.wasm'
@@ -9,7 +9,10 @@ try {
   })
   renameSync(temp,'web/beat.wasm')
   copyFileSync("prompts/beat-film.md", "web/beat-film.md")
-  copyFileSync("assets/timeline.json", "web/timeline.json")
+  copyFileSync(existsSync("assets/timeline.json") ? "assets/timeline.json" : "assets/timeline-test.json", "web/timeline.json")
+  if (existsSync("assets/commits-all.json")) {
+    execFileSync(process.execPath, ["scripts/activity-data.mjs"], {stdio:"inherit"})
+  }
 } finally {
   rmSync(temp,{force:true})
 }

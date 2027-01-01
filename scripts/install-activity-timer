@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Link the Beat activity timer into the user systemd manager, enable it and
+# print the state. The timer itself is a oneshot refresh every 15 minutes.
+set -euo pipefail
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+userdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+dry_run=false
+run_now=false
+check_only=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    --run) run_now=true ;;
+    --check) check_only=true ;;
+    --help|-h)
+      cat <<'USAGE'
+usage: scripts/install-activity-timer [--dry-run] [--run] [--check]
+
+  --dry-run  print the commands without changing systemd
+  --run      start the refresh service once after enabling the timer
+  --check    only verify the units and the data script
+USAGE
+      exit 0
+      ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+service="$repo/deploy/beat-activity.service"
+timer="$repo/deploy/beat-activity.timer"
+for file in "$service" "$timer"; do
+  [[ -f "$file" ]] || { echo "missing $file" >&2; exit 1; }
+done
+grep -q '^ExecStart=' "$service" || { echo "service has no ExecStart" >&2; exit 1; }
+command -v systemctl >/dev/null || { echo "systemctl is required" >&2; exit 1; }
+command -v loginctl >/dev/null || { echo "loginctl is required" >&2; exit 1; }
+
+if $check_only; then
+  systemd-analyze verify "$service" "$timer"
+  node "$repo/scripts/refresh-activity.mjs" --dry-run --no-publish >/dev/null
+  echo "✅ units verify and the refresh script starts"
+  exit 0
+fi
+
+run() {
+  if $dry_run; then echo "+ $*"; else "$@"; fi
+}
+
+run mkdir -p "$userdir"
+run ln -sfn "$service" "$userdir/beat-activity.service"
+run ln -sfn "$timer" "$userdir/beat-activity.timer"
+run systemctl --user daemon-reload
+run loginctl enable-linger "$USER"
+run systemctl --user enable --now beat-activity.timer
+$run_now && run systemctl --user start beat-activity.service || true
+
+if $dry_run; then echo "dry run: no systemd state changed"; exit 0; fi
+systemctl --user is-enabled beat-activity.timer
+systemctl --user list-timers beat-activity.timer --no-pager
+loginctl show-user "$USER" -p Linger
+echo "installed: beat-activity.timer runs every 15 minutes"

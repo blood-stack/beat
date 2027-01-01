@@ -5,3 +5,7 @@ web/beat.wasm
 .playwright-cli/
 web/beat-film.md
 web/timeline.json
+web/activity.json
+assets/commits-all.json
+assets/commits-state.json
+assets/timeline.json

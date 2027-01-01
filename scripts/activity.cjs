@@ -14,7 +14,7 @@ if (!argument || argument.startsWith('--')) {
 const root = new URL(argument.endsWith('/') ? argument : argument + '/').href
 const shot = process.argv.includes('--shot')
 
-const contributions = readFileSync('assets/timeline.json', 'utf8')
+const timeline = readFileSync('assets/timeline-test.json', 'utf8')
 const fixture = JSON.parse(readFileSync('assets/commits.json', 'utf8'))
 fixture.total_count = fixture.items.length
 const hostile = '<img src=x onerror=alert(1)>'
@@ -33,11 +33,12 @@ async function intercept(page) {
   commitMode = 'ok'
   await page.route(() => true, route => {
     const url = route.request().url()
+    if (url.endsWith('/timeline.json')) return route.fulfill({status: 200, headers: cors, body: timeline})
     if (url.startsWith('https://github-contributions-api.jogruber.de/v4/')) {
       if (url.includes('no-such-user-xyz')) {
         return route.fulfill({status: 404, headers: cors, body: '{"error":"Not Found"}'})
       }
-      return route.fulfill({status: 200, headers: cors, body: contributions})
+      return route.fulfill({status: 200, headers: cors, body: timeline})
     }
     if (url.startsWith('https://api.github.com/search/commits')) {
       assert.match(url, /per_page=100/, 'activity asks for wide pages')
@@ -71,7 +72,11 @@ async function check(browser, width) {
   const page = await context.newPage()
   const errors = []
   const dialogs = []
+  let searches = 0
   page.on('pageerror', error => errors.push(error.message))
+  page.on('request', request => {
+    if (request.url().startsWith('https://api.github.com/search/commits')) searches++
+  })
   page.on('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.dismiss() })
   await intercept(page)
 
@@ -84,9 +89,13 @@ async function check(browser, width) {
   assert.equal(await page.locator('#year option').count(), 10)
   assert.equal(await page.locator('#start').inputValue(), '2026-12-02')
   assert.equal(await page.locator('#end').inputValue(), '2026-12-31')
-  await wait(page, '#range-summary', '30 public commits in 4 repositories')
-  assert.equal(await page.locator('#activity .repo').count(), 6)
+  await page.waitForFunction(() => /public commits in/.test(
+    document.querySelector('#range-summary').textContent), null, {timeout: 30000})
+  await page.waitForFunction(() => document.querySelector('#note').textContent
+    .includes('saved public commit snapshot'), null, {timeout: 10000})
+  assert.ok(await page.locator('#activity .repo').count() > 10, 'snapshot fills the feed')
   assert.match(await text(page, '#range-label'), /DEC 2, 2026 to DEC 31, 2026/)
+  assert.equal(searches, 0, 'the saved snapshot needs no commit search')
 
   // A heatmap day selects that day and pushes one history entry.
   await page.locator('#grid .cell[data-iso="2026-12-28"]').click()
@@ -117,16 +126,24 @@ async function check(browser, width) {
   assert.equal(await page.locator('#start').inputValue(), '2018-01-01')
   assert.equal(await page.locator('#end').inputValue(), '2018-12-31')
 
+  // Another account has no saved snapshot, so it still uses commit search.
+  await page.locator('form input').fill('octocat')
+  await page.locator('form button').click()
+  await page.waitForFunction(() => !document.querySelector('#status').textContent, null, {timeout: 20000})
+  await page.waitForFunction(() => /public commits in/.test(
+    document.querySelector('#range-summary').textContent), null, {timeout: 20000})
+  assert.ok(searches > 0, 'an unknown account still searches commits')
+
   // A rate-limited search states the wait instead of retrying.
   commitMode = 'limit'
-  await page.locator('#day30').click()
+  await page.locator('#day90').click()
   await page.waitForFunction(() => document.querySelector('#activity-status')
     .textContent.includes("GitHub's search limit is reached."), null, {timeout: 20000})
   assert.equal(await page.locator('#activity .repo').count(), 0)
 
   // Untrusted repository text stays text.
   commitMode = 'hostile'
-  await page.locator('#day90').click()
+  await page.locator('#year1').click()
   await page.waitForFunction(title => [...document.querySelectorAll('#activity .repo .name')]
     .some(name => name.textContent === title), hostile, {timeout: 20000})
   assert.equal(await page.locator('#activity img').count(), 0)
